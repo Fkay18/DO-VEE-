@@ -1,0 +1,352 @@
+{% extends "veenails/base.html" %}
+{% load static %}
+
+{% block title %}{{ business.business_name|default:"DO’VEE" }} | Nail Studio{% endblock %}
+{% block meta_description %}{{ business.tagline|default:"Building the uniqueness in beauty." }}{% endblock %}
+
+{% block content %}
+  <!-- =========================================================
+       1. Homepage hero
+       ========================================================= -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        <span aria-hidden="true"></span>
+        BEAUTY, MADE UNIQUELY YOU
+      </p>
+
+      <h1>Your nails.<br><em>Your signature.</em></h1>
+      <p class="hero-description">
+        {{ business.tagline|default:"Building the uniqueness in beauty." }}
+      </p>
+
+      <div class="hero-actions">
+        <a class="button button-dark" href="#book">
+          Find your moment <span aria-hidden="true">↗</span>
+        </a>
+        <a class="text-link" href="#services">
+          Explore nail care <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+
+      <p class="hero-note">
+        <span aria-hidden="true">✳</span>
+        Thoughtful care, beautiful details, and absolutely no rush.
+      </p>
+    </div>
+
+    <div class="hero-image-wrap">
+      <img
+        class="hero-image"
+        src="{{ business.hero_image_url|default:'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=85' }}"
+        alt="A fresh manicure in a calm nail studio">
+
+      <div class="image-stamp" aria-hidden="true">
+        <span>MAKE</span>
+        <strong>time</strong>
+        <span>FOR YOU</span>
+      </div>
+
+      <p class="image-caption">A softer kind of self-care</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. Studio introduction
+       ========================================================= -->
+  <section class="studio-intro" id="about">
+    <p class="eyebrow">
+      WELCOME TO {{ business.business_name|default:"DO’VEE"|upper }}
+    </p>
+
+    <h2>
+      {{ business.about|default:"Thoughtful nail care, beautiful details, and a moment to slow down. Come as you are; leave feeling a little more like yourself." }}
+    </h2>
+
+    <a class="text-link intro-link" href="{% url 'about' %}">
+      Get to know us <span aria-hidden="true">↗</span>
+    </a>
+
+    <span class="intro-flower" aria-hidden="true">✳</span>
+  </section>
+
+  <!-- =========================================================
+       3. Nail care menu
+       ========================================================= -->
+  <section class="section services-section" id="services">
+    <div class="treatment-intro">
+      <div>
+        <p class="eyebrow">THOUGHTFUL CARE, HEAD TO TOE</p>
+        <h2>Nail care,<br><em>your way.</em></h2>
+      </div>
+
+      <p class="treatment-lead">
+        Choose your finish, from everyday care to custom sets and builder gel.
+      </p>
+    </div>
+
+    <!-- Compact service cards with sourced photography and short service lists -->
+    <div class="service-showcase-grid">
+      <a
+        class="service-showcase-card"
+        href="{% url 'prices' %}#basic-nail-care"
+        aria-label="See the Basic Nail Care price list">
+        <div class="service-showcase-image">
+          <img
+            src="{% static 'veenails/images/services/basic-nail-care-pexels-16041439.jpeg' %}"
+            alt="A nail technician gently filing a client's natural nails"
+            loading="lazy"
+            decoding="async">
+        </div>
+        <div class="service-showcase-content">
+          <h3>Basic Nail Care</h3>
+          <ul class="service-showcase-list">
+            <li>Manicure</li>
+            <li>Pedicure</li>
+            <li>Nail Soak Off</li>
+          </ul>
+          <span class="service-showcase-link">
+            See price list <span aria-hidden="true">↗</span>
+          </span>
+        </div>
+      </a>
+
+      <a
+        class="service-showcase-card"
+        href="{% url 'prices' %}#gel-nail-services"
+        aria-label="See the Gel Nail Services price list">
+        <div class="service-showcase-image">
+          <img
+            src="{% static 'veenails/images/services/gel-services-pexels-3997392.jpeg' %}"
+            alt="Red gel nails curing under a salon UV lamp"
+            loading="lazy"
+            decoding="async">
+        </div>
+        <div class="service-showcase-content">
+          <h3>Gel Nail Services</h3>
+          <ul class="service-showcase-list">
+            <li>Gel Polish Painting</li>
+            <li>Gel Nail Art</li>
+          </ul>
+          <span class="service-showcase-link">
+            See price list <span aria-hidden="true">↗</span>
+          </span>
+        </div>
+      </a>
+
+      <a
+        class="service-showcase-card"
+        href="{% url 'prices' %}#nail-extensions-enhancements"
+        aria-label="See the Nail Extensions and Enhancements price list">
+        <div class="service-showcase-image">
+          <img
+            src="{% static 'veenails/images/services/nail-extensions-pexels-16363473.jpeg' %}"
+            alt="A nail technician applying an extension to a client's nail"
+            loading="lazy"
+            decoding="async">
+        </div>
+        <div class="service-showcase-content">
+          <h3>Nail Extensions &amp; Enhancements</h3>
+          <ul class="service-showcase-list">
+            <li>Gel with Extensions</li>
+            <li>Acrylic Overlay</li>
+            <li>Acrylic with Extensions</li>
+          </ul>
+          <span class="service-showcase-link">
+            See price list <span aria-hidden="true">↗</span>
+          </span>
+        </div>
+      </a>
+
+      <a
+        class="service-showcase-card"
+        href="{% url 'prices' %}#custom-nail-services"
+        aria-label="See the Custom Nail Services price list">
+        <div class="service-showcase-image">
+          <img
+            src="/media/SV1.jpeg"
+            alt="A DO’VEE custom press-on nail set displayed on its branded card"
+            loading="lazy"
+            decoding="async">
+        </div>
+        <div class="service-showcase-content">
+          <h3>Custom Nail Services</h3>
+          <ul class="service-showcase-list">
+            <li>Press-on Nails</li>
+          </ul>
+          <span class="service-showcase-link">
+            See price list <span aria-hidden="true">↗</span>
+          </span>
+        </div>
+      </a>
+
+      <a
+        class="service-showcase-card"
+        href="{% url 'prices' %}#biab-builder-in-a-bottle"
+        aria-label="See the BIAB price list">
+        <div class="service-showcase-image">
+          <img
+            src="{% static 'veenails/images/services/biab-pexels-30294770.jpeg' %}"
+            alt="A brush lifting builder gel from its pot"
+            loading="lazy"
+            decoding="async">
+        </div>
+        <div class="service-showcase-content">
+          <h3>BIAB</h3>
+          <ul class="service-showcase-list">
+            <li>Builder in a Bottle</li>
+          </ul>
+          <span class="service-showcase-link">
+            See price list <span aria-hidden="true">↗</span>
+          </span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. Appointment request
+       ========================================================= -->
+  <section class="booking-section" id="book">
+    <div class="booking-image">
+      <img
+        src="https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=1100&q=85"
+        alt="A close-up of a fresh manicure">
+      <p class="image-caption">A MOMENT TO YOURSELF</p>
+    </div>
+
+    <div class="booking-content">
+      <p class="eyebrow">YOUR CHAIR IS WAITING</p>
+      <h2>Make a little<br><em>time for you.</em></h2>
+      <p class="booking-description">
+        {{ business.booking_note|default:"Send us your preferred time and we’ll be in touch to confirm your appointment." }}
+      </p>
+
+      <form class="booking-form" method="post" action="{% url 'home' %}#book">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="appointment">
+
+        {% if appointment_form.non_field_errors %}
+          <div class="form-errors">{{ appointment_form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in appointment_form %}
+          <div class="form-field{% if field.errors %} has-error{% endif %}">
+            {{ field.label_tag }}
+            {{ field }}
+
+            {% for error in field.errors %}
+              <span class="field-error">{{ error }}</span>
+            {% endfor %}
+          </div>
+        {% endfor %}
+
+        <button class="button button-dark form-submit" type="submit">
+          Request an appointment <span aria-hidden="true">↗</span>
+        </button>
+        <p class="form-note">Your time is confirmed personally by our team.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. Selected work preview
+       ========================================================= -->
+  <section class="section gallery-section" id="gallery">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">A LITTLE INSPIRATION</p>
+        <h2>Made with <em>love.</em></h2>
+      </div>
+
+      <p class="section-intro">
+        Every set tells its own story. Explore the colors, details, and designs
+        created at DO’VEE.
+      </p>
+    </div>
+
+    {% with gallery_preview=gallery_items|slice:":4" %}
+      {% if gallery_preview %}
+        <div class="gallery-grid">
+          {% for item in gallery_preview %}
+            <figure class="gallery-item">
+              <img
+                {% if item.image %}
+                  src="{{ item.image.url }}"
+                {% else %}
+                  src="{{ item.image_url }}"
+                {% endif %}
+                alt="{{ item.alt_text|default:item.title }}"
+                loading="lazy"
+                decoding="async">
+            </figure>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="gallery-empty">
+          <span class="gallery-empty-mark" aria-hidden="true">D</span>
+          <p>Our gallery is getting ready for its close-up.</p>
+          <span>Beautiful work coming soon</span>
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <a class="button button-outline gallery-more" href="{% url 'gallery' %}">
+      Explore all our work <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- =========================================================
+       6. Client reviews
+       ========================================================= -->
+  <section class="reviews-section" id="reviews">
+    <div class="reviews-heading">
+      <p class="eyebrow">KIND WORDS</p>
+      <h2>It’s the feeling<br>you <em>come back for.</em></h2>
+    </div>
+
+    {% if reviews %}
+      <div class="review-grid">
+        {% for review in reviews %}
+          <figure class="review-card">
+            <div class="review-stars" aria-label="{{ review.rating }} out of 5 stars">
+              {% for star in "12345" %}
+                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+              {% endfor %}
+            </div>
+
+            <blockquote>“{{ review.message }}”</blockquote>
+            <figcaption>
+              <span class="review-avatar" aria-hidden="true">
+                {{ review.customer_name|first|upper }}
+              </span>
+              <span>
+                {{ review.customer_name }}
+                <small>DO’VEE CLIENT</small>
+              </span>
+            </figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="reviews-empty">
+        We believe the best recommendation is how you feel when you leave.
+        Come by and make your own little story.
+      </p>
+    {% endif %}
+  </section>
+
+  <!-- =========================================================
+       7. Contact call to action
+       ========================================================= -->
+  <section class="home-contact-cta">
+    <div>
+      <p class="eyebrow">WE’RE JUST A MESSAGE AWAY</p>
+      <h2>Let’s make something<br><em>beautiful.</em></h2>
+    </div>
+
+    <a class="button button-light" href="{% url 'contact' %}">
+      Visit our contact page <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+{% endblock %}

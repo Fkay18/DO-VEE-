@@ -1,0 +1,88 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Page metadata -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block meta_description %}{{ business.tagline|default:'Building the uniqueness in beauty.' }}{% endblock %}">
+  <meta name="theme-color" content="#171fc5">
+  <title>{% block title %}{{ business.business_name|default:"DO’VEE" }} | Nail Studio{% endblock %}</title>
+
+  <!-- Shared fonts, styles, and motion -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'veenails/css/site.css' %}?v=16">
+  <script src="{% static 'veenails/js/site.js' %}?v=3" defer></script>
+</head>
+<body>
+  <!-- Reading progress -->
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Brand announcement -->
+  <div class="announcement">Building the uniqueness in beauty.</div>
+
+  <!-- Shared navigation -->
+  <header class="site-header">
+    <a class="brand" href="{% url 'home' %}" aria-label="{{ business.business_name|default:'DO’VEE' }} home">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span class="brand-name">
+        {{ business.business_name|default:"DO’VEE" }}
+        <small>NAIL STUDIO</small>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="{% url 'home' %}#services">Nail care</a>
+      <a href="{% url 'about' %}"{% if request.resolver_match.url_name == "about" %} aria-current="page"{% endif %}>Our story</a>
+      <a href="{% url 'gallery' %}"{% if request.resolver_match.url_name == "gallery" %} aria-current="page"{% endif %}>Our work</a>
+      <a href="{% url 'prices' %}"{% if request.resolver_match.url_name == "prices" %} aria-current="page"{% endif %}>Price guide</a>
+      <a href="{% url 'contact' %}"{% if request.resolver_match.url_name == "contact" %} aria-current="page"{% endif %}>Contact</a>
+      <a class="nav-booking" href="{% url 'home' %}#book">Book a visit <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <!-- Page messages -->
+  {% if messages %}
+    <div class="messages" role="status">
+      {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Individual page content -->
+  <main id="top">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Shared footer -->
+  <footer class="site-footer">
+    <div class="footer-main">
+      <a class="brand footer-brand" href="{% url 'home' %}">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <span class="brand-name">
+          {{ business.business_name|default:"DO’VEE" }}
+          <small>NAIL STUDIO</small>
+        </span>
+      </a>
+      <p class="footer-tagline">Building the uniqueness in beauty.</p>
+      <a class="back-to-top" href="#top">BACK TO TOP ↑</a>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="copyright">© {% now "Y" %} {{ business.business_name|default:"DO’VEE" }}. All rights reserved.</p>
+      <div class="footer-socials" aria-label="Social media links">
+        <a href="{{ business.instagram_url|default:'https://www.instagram.com/do_veenails/' }}" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        <a href="{{ business.tiktok_url|default:'https://www.tiktok.com/@do_veenails' }}" target="_blank" rel="noopener noreferrer">TikTok <small>@do_veenails</small> <span aria-hidden="true">↗</span></a>
+        {% if business.facebook_url %}
+          <a href="{{ business.facebook_url }}" target="_blank" rel="noopener noreferrer">Facebook <span aria-hidden="true">↗</span></a>
+        {% endif %}
+        <a href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="designer-credit">Designed by <span>Fkay Visuals</span></p>
+    </div>
+  </footer>
+</body>
+</html>

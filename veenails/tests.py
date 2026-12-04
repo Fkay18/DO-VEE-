@@ -1,0 +1,284 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.test import override_settings
+from django.urls import reverse
+
+from .models import ContactMessage, Gallery, Service
+
+
+class BrandedPageTests(TestCase):
+    def test_homepage_links_to_all_pages_and_shows_shared_credit(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("about"))
+        self.assertContains(response, reverse("gallery"))
+        self.assertContains(response, reverse("prices"))
+        self.assertContains(response, reverse("contact"))
+        self.assertContains(
+            response,
+            "https://www.tiktok.com/@do_veenails",
+        )
+        self.assertContains(response, "TikTok")
+        self.assertContains(response, "Designed with care by")
+        self.assertContains(response, "Fkay")
+
+    def test_tiktok_is_shown_in_shared_footer_and_contact_socials(self):
+        tiktok_url = "https://www.tiktok.com/@do_veenails"
+
+        homepage_response = self.client.get(reverse("home"))
+        contact_response = self.client.get(reverse("contact"))
+
+        self.assertContains(homepage_response, tiktok_url)
+        self.assertContains(homepage_response, "@do_veenails")
+        self.assertContains(homepage_response, "TikTok")
+        self.assertContains(contact_response, tiktok_url)
+        self.assertContains(contact_response, "@do_veenails")
+        self.assertContains(contact_response, "TikTok")
+
+    def test_homepage_shows_five_sourced_service_group_cards(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.content.decode().count('class="service-showcase-card"'),
+            5,
+        )
+        for filename in (
+            "basic-nail-care-pexels-16041439.jpeg",
+            "gel-services-pexels-3997392.jpeg",
+            "nail-extensions-pexels-16363473.jpeg",
+            "biab-pexels-30294770.jpeg",
+        ):
+            self.assertContains(
+                response,
+                f"/static/veenails/images/services/{filename}",
+            )
+        self.assertContains(response, "/media/SV1.jpeg")
+        self.assertContains(response, "Price guide")
+        self.assertNotContains(
+            response,
+            "photo-1779943745366-f3ec706dba95",
+        )
+
+    def test_homepage_shows_compact_service_lists_and_keeps_booking_choices(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        for label in (
+            "Basic Nail Care",
+            "Gel Nail Services",
+            "Nail Extensions &amp; Enhancements",
+            "Custom Nail Services",
+            "BIAB",
+            "Builder in a Bottle",
+            "Nail Soak Off",
+            "Gel Polish Painting",
+            "Gel Nail Art",
+            "Acrylic Overlay",
+            "Acrylic with Extensions",
+            "Press-on Nails",
+        ):
+            self.assertContains(response, label)
+        self.assertNotContains(response, "$0.00")
+        self.assertNotContains(response, "60 min")
+        self.assertEqual(
+            list(
+                response.context["appointment_form"]
+                .fields["service"]
+                .queryset.values_list("name", flat=True)
+            ),
+            [
+                "Manicure",
+                "Pedicure",
+                "Nail Soak Off",
+                "Gel Polish Painting",
+                "Gel Nail Art",
+                "Gel with Extensions",
+                "Acrylic Overlay",
+                "Acrylic with Extensions",
+                "Press-on Nails",
+                "BIAB",
+            ],
+        )
+
+    def test_service_cards_link_to_their_price_list_sections(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        for anchor in (
+            "basic-nail-care",
+            "gel-nail-services",
+            "nail-extensions-enhancements",
+            "custom-nail-services",
+            "biab-builder-in-a-bottle",
+        ):
+            self.assertContains(response, f'href="/prices/#{anchor}"')
+        self.assertEqual(
+            response.content.decode().count("See price list"),
+            5,
+        )
+
+    def test_price_list_sections_link_to_a_preselected_booking(self):
+        response = self.client.get(reverse("prices"))
+
+        self.assertEqual(response.status_code, 200)
+        for anchor in (
+            "basic-nail-care",
+            "gel-nail-services",
+            "nail-extensions-enhancements",
+            "custom-nail-services",
+            "biab-builder-in-a-bottle",
+        ):
+            self.assertContains(response, f'id="{anchor}"')
+        self.assertContains(response, "Book this service")
+        self.assertContains(response, "₦8,000")
+        self.assertContains(response, "₦30,000")
+        self.assertNotContains(response, "Price on request")
+
+        service = Service.objects.get(slug="gel-polish-painting")
+        booking_response = self.client.get(
+            reverse("home"),
+            {"service": service.pk},
+        )
+        self.assertContains(
+            booking_response,
+            f'<option value="{service.pk}" selected>',
+        )
+
+    def test_about_page_uses_shared_base_template(self):
+        response = self.client.get(reverse("about"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "veenails/base.html")
+        self.assertContains(response, "Beauty, made")
+
+    def test_gallery_page_displays_the_restored_project_images(self):
+        response = self.client.get(reverse("gallery"))
+        homepage_response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Gallery.objects.count(), 29)
+        self.assertEqual(
+            Gallery.objects.filter(
+                category=Gallery.DesignCategory.BASIC_CARE
+            ).count(),
+            29,
+        )
+        self.assertContains(response, "/media/DV1.jpeg")
+        self.assertContains(response, "/media/SV5.jpeg")
+        self.assertNotContains(response, "DO’VEE Nail Design DV1")
+        self.assertContains(response, "DO’VEE ✳")
+        self.assertContains(homepage_response, "/media/DV1.jpeg")
+
+    def test_gallery_page_has_an_empty_state_when_no_images_are_active(self):
+        Gallery.objects.all().update(is_active=False)
+
+        response = self.client.get(reverse("gallery"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Our lookbook is getting ready.")
+
+    def test_gallery_shows_each_filter_and_item_category(self):
+        Gallery.objects.create(
+            title="Pedicure design",
+            image="gallery/pedicure.jpeg",
+            category=Gallery.DesignCategory.GEL_SERVICES,
+        )
+        Gallery.objects.create(
+            title="Hands and feet design",
+            image="gallery/hands-feet.jpeg",
+            category=Gallery.DesignCategory.EXTENSIONS,
+        )
+
+        response = self.client.get(reverse("gallery"))
+
+        self.assertContains(response, "ALL")
+        self.assertContains(response, "BASIC NAIL CARE")
+        self.assertContains(response, "GEL NAIL SERVICES")
+        self.assertContains(response, "NAIL EXTENSIONS &amp; ENHANCEMENTS")
+        self.assertContains(response, "CUSTOM NAIL SERVICES")
+        self.assertContains(response, "BIAB")
+        self.assertContains(response, 'data-gallery-category="gel_services"')
+        self.assertContains(response, 'data-gallery-category="extensions"')
+
+    def test_gallery_page_displays_uploaded_image_files(self):
+        Gallery.objects.create(
+            title="Pink nail design",
+            image="gallery/pink-nails.jpeg",
+            alt_text="Pink nail design",
+        )
+
+        response = self.client.get(reverse("gallery"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "/media/gallery/pink-nails.jpeg")
+        self.assertContains(response, "DO’VEE ✳")
+
+    def test_admin_can_upload_gallery_images(self):
+        user = get_user_model().objects.create_superuser(
+            username="galleryadmin",
+            email="galleryadmin@example.com",
+            password="test-password",
+        )
+        self.client.force_login(user)
+
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse("admin:veenails_gallery_add"),
+                    {
+                        "title": "Fresh nail set",
+                        "image": SimpleUploadedFile(
+                            "fresh-set.jpeg",
+                            b"test image data",
+                            content_type="image/jpeg",
+                        ),
+                        "image_url": "",
+                        "category": Gallery.DesignCategory.BASIC_CARE,
+                        "alt_text": "Fresh nail set",
+                        "display_order": 1,
+                        "is_active": "on",
+                    },
+                )
+
+                self.assertEqual(response.status_code, 302)
+                gallery_item = Gallery.objects.get(title="Fresh nail set")
+                self.assertEqual(gallery_item.image.name, "gallery/fresh-set.jpeg")
+                self.assertTrue(
+                    Path(media_root, gallery_item.image.name).is_file()
+                )
+
+    def test_contact_page_shows_brand_social_and_saves_messages(self):
+        response = self.client.get(reverse("contact"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "@do_veenails")
+        self.assertContains(response, "Instagram")
+        self.assertContains(response, "TikTok")
+        self.assertContains(
+            response,
+            "https://www.tiktok.com/@do_veenails",
+        )
+
+        response = self.client.post(
+            reverse("contact"),
+            {
+                "name": "Ari Client",
+                "email": "ari@example.com",
+                "phone": "555-0100",
+                "subject": "Appointment question",
+                "message": "Do you have an opening this week?",
+            },
+        )
+
+        self.assertRedirects(response, reverse("contact"))
+        self.assertTrue(
+            ContactMessage.objects.filter(
+                name="Ari Client", subject="Appointment question"
+            ).exists()
+        )

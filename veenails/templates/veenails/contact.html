@@ -1,0 +1,105 @@
+{% extends "veenails/base.html" %}
+
+{% block title %}Contact | {{ business.business_name|default:"DO’VEE" }}{% endblock %}
+{% block meta_description %}Contact {{ business.business_name|default:"DO’VEE" }} to ask a question or plan your next nail appointment.{% endblock %}
+
+{% block content %}
+  <!-- Contact page introduction -->
+  <section class="page-hero contact-hero">
+    <p class="eyebrow"><span aria-hidden="true"></span> WE’RE HERE FOR YOU</p>
+    <h1>Let’s talk<br><em>beautiful.</em></h1>
+    <p>Questions, appointment plans, or a fresh idea? We’d love to hear from you.</p>
+    <a class="button button-dark" href="#send-message">Send us a note <span aria-hidden="true">↓</span></a>
+    <span class="page-hero-orbit" aria-hidden="true"></span>
+  </section>
+
+  <!-- Contact details and socials -->
+  <section class="contact-page-layout">
+    <div class="contact-page-details">
+      <p class="eyebrow">COME SAY HELLO</p>
+      <h2>We’re just<br>a message <em>away.</em></h2>
+      <p class="contact-page-intro">The quickest way to reach us is on your favorite channel. We’ll be happy to help.</p>
+
+      <div class="contact-info-list">
+        {% if business.phone %}
+          <a class="contact-info-card" href="tel:{{ business.phone }}">
+            <span class="contact-info-icon" aria-hidden="true">↗</span>
+            <span><small>CALL THE STUDIO</small><strong>{{ business.phone }}</strong></span>
+          </a>
+        {% else %}
+          <a class="contact-info-card" href="tel:08068548832">
+            <span class="contact-info-icon" aria-hidden="true">↗</span>
+            <span><small>CALL THE STUDIO</small><strong>0806 854 8832</strong></span>
+          </a>
+        {% endif %}
+        {% if business.email %}
+          <a class="contact-info-card" href="mailto:{{ business.email }}">
+            <span class="contact-info-icon" aria-hidden="true">↗</span>
+            <span><small>EMAIL US</small><strong>{{ business.email }}</strong></span>
+          </a>
+        {% endif %}
+        {% if business.address %}
+          <div class="contact-info-card">
+            <span class="contact-info-icon" aria-hidden="true">⌖</span>
+            <span><small>VISIT THE STUDIO</small><strong>{{ business.address }}</strong></span>
+          </div>
+        {% endif %}
+        {% if business.opening_hours %}
+          <div class="contact-info-card">
+            <span class="contact-info-icon" aria-hidden="true">◷</span>
+            <span><small>OPENING HOURS</small><strong>{{ business.opening_hours|linebreaksbr }}</strong></span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="social-panel">
+        <p class="eyebrow">FOLLOW THE DO’VEE MOOD</p>
+        <div class="social-links">
+          <a href="{{ business.tiktok_url|default:'https://www.tiktok.com/@do_veenails' }}" target="_blank" rel="noopener noreferrer">
+            <span>TikTok</span><strong>@do_veenails</strong><span aria-hidden="true">↗</span>
+          </a>
+          <a href="{{ business.instagram_url|default:'https://www.instagram.com/do_veenails/' }}" target="_blank" rel="noopener noreferrer">
+            <span>Instagram</span><strong>@do_veenails</strong><span aria-hidden="true">↗</span>
+          </a>
+          
+          {% if business.facebook_url %}
+            <a href="{{ business.facebook_url }}" target="_blank" rel="noopener noreferrer">
+              <span>Facebook</span><strong>DO’VEE</strong><span aria-hidden="true">↗</span>
+            </a>
+          {% endif %}
+          <a href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">
+            <span>WhatsApp</span><strong>0806 854 8832</strong><span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact message form -->
+    <div class="contact-page-form" id="send-message">
+      <p class="eyebrow">A NOTE TO THE STUDIO</p>
+      <h2>Tell us what’s<br><em>on your mind.</em></h2>
+      <form class="contact-form" method="post" action="{% url 'contact' %}#send-message">
+        {% csrf_token %}
+        {% if contact_form.non_field_errors %}
+          <div class="form-errors">{{ contact_form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in contact_form %}
+          <div class="form-field{% if field.errors %} has-error{% endif %}">
+            {{ field.label_tag }}
+            {{ field }}
+            {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        <button class="button button-dark form-submit" type="submit">Send your message <span aria-hidden="true">↗</span></button>
+        <p class="form-note">Your details are only used to get back to you.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Booking prompt -->
+  <section class="contact-booking-prompt">
+    <p class="eyebrow">READY FOR YOUR NEXT SET?</p>
+    <h2>Let’s get you<br><em>booked in.</em></h2>
+    <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
+  </section>
+{% endblock %}

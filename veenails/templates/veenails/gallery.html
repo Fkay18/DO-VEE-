@@ -1,0 +1,105 @@
+{% extends "veenails/base.html" %}
+
+{% block title %}Our Work | {{ business.business_name|default:"DO’VEE" }}{% endblock %}
+{% block meta_description %}Explore nail designs and sets from {{ business.business_name|default:"DO’VEE" }}.{% endblock %}
+
+{% block content %}
+  <!-- Gallery page introduction -->
+  <section class="page-hero gallery-hero">
+    <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE DO’VEE INSPIRATION</p>
+    <h1>Our work.<br><em>Your next idea.</em></h1>
+    <p>Every set is a chance to make something personal. Find a color, a detail, or a whole new mood.</p>
+    <a class="button button-dark" href="{% url 'home' %}#book">Create your own <span aria-hidden="true">↗</span></a>
+    <span class="page-hero-orbit" aria-hidden="true"></span>
+  </section>
+
+  <!-- Nail design gallery -->
+  <section class="gallery-page-section">
+    <div class="gallery-page-heading">
+      <h4 class="eyebrow">THE DO’VEE LOOKBOOK</h4>
+      <h2>Made for you,<br><em>finished with care.</em></h2>
+      <p>Browse our recent designs and bring your favorite inspiration to your next appointment.</p>
+    </div>
+
+    {% if gallery_items %}
+      <div class="gallery-filters" role="group" aria-label="Filter nail designs">
+        <button
+          class="gallery-filter is-active"
+          type="button"
+          data-gallery-filter="all"
+          aria-pressed="true"
+          aria-controls="gallery-grid">ALL</button>
+        <button
+          class="gallery-filter"
+          type="button"
+          data-gallery-filter="basic_care"
+          aria-pressed="false"
+          aria-controls="gallery-grid">BASIC NAIL CARE</button>
+        <button
+          class="gallery-filter"
+          type="button"
+          data-gallery-filter="gel_services"
+          aria-pressed="false"
+          aria-controls="gallery-grid">GEL NAIL SERVICES</button>
+        <button
+          class="gallery-filter"
+          type="button"
+          data-gallery-filter="extensions"
+          aria-pressed="false"
+          aria-controls="gallery-grid">NAIL EXTENSIONS &amp; ENHANCEMENTS</button>
+        <button
+          class="gallery-filter"
+          type="button"
+          data-gallery-filter="custom_services"
+          aria-pressed="false"
+          aria-controls="gallery-grid">CUSTOM NAIL SERVICES</button>
+        <button
+          class="gallery-filter"
+          type="button"
+          data-gallery-filter="biab"
+          aria-pressed="false"
+          aria-controls="gallery-grid">BIAB (BUILDER IN A BOTTLE)</button>
+      </div>
+
+      <div class="gallery-page-grid" id="gallery-grid">
+        {% for item in gallery_items %}
+          <figure
+            class="gallery-page-item"
+            data-gallery-category="{{ item.category }}">
+            <img
+              {% if item.image %}
+                src="{{ item.image.url }}"
+              {% else %}
+                src="{{ item.image_url }}"
+              {% endif %}
+              alt="{{ item.alt_text|default:item.title }}"
+              loading="lazy"
+              decoding="async">
+            <figcaption>
+              <span aria-hidden="true">DO’VEE ✳</span>
+            </figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+      <p class="gallery-filter-empty" role="status" hidden>
+        No designs in this category yet. Check back soon.
+      </p>
+    {% else %}
+      <div class="gallery-empty gallery-empty-page">
+        <span class="gallery-empty-mark" aria-hidden="true">D</span>
+        <p>Our lookbook is getting ready.</p>
+        <span>New sets and nail stories are coming soon.</span>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Gallery call to action -->
+  <section class="page-cta">
+    <p class="eyebrow">SAVE YOUR FAVORITE IDEA</p>
+    <h2>Let’s make your<br><em>next set yours.</em></h2>
+    <div class="hero-actions">
+      <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
+      <a class="page-cta-link" href="{% url 'contact' %}">Ask about a design</a>
+    </div>
+  </section>
+{% endblock %}
