@@ -7,8 +7,72 @@ from .forms import AppointmentForm, ContactForm
 from .models import BusinessSettings, Category, Gallery, Review, Service
 
 
+DEFAULT_CATEGORY_CARD_IMAGES = {
+    "basic-nail-care": {
+        "path": "veenails/images/services/basic-nail-care-pexels-16041439.jpeg",
+        "alt": "A nail technician filing natural nails",
+    },
+    "gel-nail-services": {
+        "path": "veenails/images/services/gel-services-pexels-3997392.jpeg",
+        "alt": "Red gel nails curing under a salon UV lamp",
+    },
+    "nail-extensions-enhancements": {
+        "path": "veenails/images/services/nail-extensions-pexels-16363473.jpeg",
+        "alt": "A nail technician applying an extension",
+    },
+    "custom-nail-services": {
+        "url": "/media/DV6.jpeg",
+        "alt": "A DO’VEE custom press-on nail design, DV6",
+    },
+    "biab-builder-in-a-bottle": {
+        "path": "veenails/images/services/biab-pexels-30294770.jpeg",
+        "alt": "A brush lifting builder gel from its pot",
+    },
+}
+
+
 def _business():
     return BusinessSettings.objects.first()
+
+
+def _active_service_categories():
+    categories = (
+        Category.objects.filter(is_active=True, services__is_active=True)
+        .distinct()
+        .prefetch_related(
+            Prefetch(
+                "services",
+                queryset=Service.objects.filter(is_active=True).order_by(
+                    "display_order", "name"
+                ),
+            )
+        )
+    )
+    service_groups = []
+    for category in categories:
+        services = list(category.services.all())
+        featured_service = next(
+            (
+                service
+                for service in services
+                if service.is_featured and service.image_url
+            ),
+            None,
+        )
+        service_groups.append(
+            {
+                "category": category,
+                "anchor": slugify(category.name),
+                "services": services,
+                "service_image_url": (
+                    featured_service.image_url if featured_service else ""
+                ),
+                **DEFAULT_CATEGORY_CARD_IMAGES.get(
+                    slugify(category.name), {}
+                ),
+            }
+        )
+    return service_groups
 
 
 def home(request):
@@ -39,37 +103,18 @@ def home(request):
         "gallery_items": Gallery.objects.filter(is_active=True),
         "reviews": Review.objects.filter(is_approved=True)[:3],
         "appointment_form": appointment_form,
+        "service_categories": _active_service_categories(),
     }
     return render(request, "veenails/home.html", context)
 
 
 def prices(request):
-    categories = Category.objects.filter(
-        is_active=True,
-        services__is_active=True,
-    ).distinct().prefetch_related(
-        Prefetch(
-            "services",
-            queryset=Service.objects.filter(is_active=True).order_by(
-                "display_order", "name"
-            ),
-        )
-    )
-    price_categories = [
-        {
-            "category": category,
-            "anchor": slugify(category.name),
-            "services": category.services.all(),
-        }
-        for category in categories
-    ]
-
     return render(
         request,
         "veenails/prices.html",
         {
             "business": _business(),
-            "price_categories": price_categories,
+            "price_categories": _active_service_categories(),
         },
     )
 

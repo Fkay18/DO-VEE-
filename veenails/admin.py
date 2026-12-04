@@ -13,7 +13,7 @@ from .models import (
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("name", "display_order", "is_active")
+    list_display = ("name", "image", "display_order", "is_active")
     list_editable = ("display_order", "is_active")
     search_fields = ("name",)
 

@@ -7,10 +7,20 @@ from django.test import TestCase
 from django.test import override_settings
 from django.urls import reverse
 
-from .models import ContactMessage, Gallery, Service
+from .models import Category, ContactMessage, Gallery, Service
 
 
 class BrandedPageTests(TestCase):
+    def test_navigation_includes_responsive_menu_and_theme_controls(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="primary-navigation"')
+        self.assertContains(response, "data-nav-toggle")
+        self.assertContains(response, 'aria-expanded="false"')
+        self.assertContains(response, "data-theme-toggle")
+        self.assertContains(response, "Dark mode")
+
     def test_homepage_links_to_all_pages_and_shows_shared_credit(self):
         response = self.client.get(reverse("home"))
 
@@ -58,7 +68,7 @@ class BrandedPageTests(TestCase):
                 response,
                 f"/static/veenails/images/services/{filename}",
             )
-        self.assertContains(response, "/media/SV1.jpeg")
+        self.assertContains(response, "/media/DV6.jpeg")
         self.assertContains(response, "Price guide")
         self.assertNotContains(
             response,
@@ -252,6 +262,81 @@ class BrandedPageTests(TestCase):
                 self.assertTrue(
                     Path(media_root, gallery_item.image.name).is_file()
                 )
+
+    def test_admin_can_upload_homepage_category_images(self):
+        user = get_user_model().objects.create_superuser(
+            username="categoryadmin",
+            email="categoryadmin@example.com",
+            password="test-password",
+        )
+        self.client.force_login(user)
+        category = Category.objects.get(name="Basic Nail Care")
+
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse(
+                        "admin:veenails_category_change",
+                        args=[category.pk],
+                    ),
+                    {
+                        "name": category.name,
+                        "description": category.description,
+                        "image": SimpleUploadedFile(
+                            "basic-care.jpeg",
+                            b"test image data",
+                            content_type="image/jpeg",
+                        ),
+                        "display_order": category.display_order,
+                        "is_active": "on",
+                    },
+                )
+
+                self.assertEqual(response.status_code, 302)
+                category.refresh_from_db()
+                self.assertEqual(
+                    category.image.name,
+                    "service-categories/basic-care.jpeg",
+                )
+                self.assertTrue(
+                    Path(media_root, category.image.name).is_file()
+                )
+                self.assertContains(
+                    self.client.get(reverse("home")),
+                    "/media/service-categories/basic-care.jpeg",
+                )
+
+    def test_admin_can_update_service_prices(self):
+        user = get_user_model().objects.create_superuser(
+            username="priceadmin",
+            email="priceadmin@example.com",
+            password="test-password",
+        )
+        self.client.force_login(user)
+        service = Service.objects.get(slug="manicure")
+
+        response = self.client.post(
+            reverse("admin:veenails_service_change", args=[service.pk]),
+            {
+                "category": service.category_id,
+                "name": service.name,
+                "slug": service.slug,
+                "description": service.description,
+                "duration_minutes": service.duration_minutes or "",
+                "price": "9500.00",
+                "display_order": service.display_order,
+                "image_url": "https://example.com/manicure.webp",
+                "is_featured": "on",
+                "is_active": "on",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertContains(self.client.get(reverse("prices")), "₦9,500")
+        self.assertContains(
+            self.client.get(reverse("home")),
+            'src="https://example.com/manicure.webp"',
+        )
 
     def test_contact_page_shows_brand_social_and_saves_messages(self):
         response = self.client.get(reverse("contact"))

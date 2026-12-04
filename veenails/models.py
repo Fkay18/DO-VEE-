@@ -11,6 +11,14 @@ from django.utils.text import slugify
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
+    image = models.FileField(
+        upload_to="service-categories/",
+        blank=True,
+        validators=[
+            FileExtensionValidator(["jpg", "jpeg", "png", "webp"])
+        ],
+        help_text="Optional homepage card image. Upload a JPG, PNG, or WebP.",
+    )
     display_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
@@ -36,7 +44,13 @@ class Service(models.Model):
         blank=True, decimal_places=2, max_digits=8, null=True
     )
     display_order = models.PositiveIntegerField(default=0)
-    image_url = models.URLField(blank=True)
+    image_url = models.URLField(
+        blank=True,
+        help_text=(
+            "Optional homepage card image URL. Mark this service as featured "
+            "to use it when the category has no uploaded image."
+        ),
+    )
     is_featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
 

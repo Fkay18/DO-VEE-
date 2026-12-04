@@ -85,122 +85,53 @@
       </p>
     </div>
 
-    <!-- Compact service cards with sourced photography and short service lists -->
+    <!-- Category cards and prices are managed through Django admin. -->
     <div class="service-showcase-grid">
-      <a
-        class="service-showcase-card"
-        href="{% url 'prices' %}#basic-nail-care"
-        aria-label="See the Basic Nail Care price list">
-        <div class="service-showcase-image">
-          <img
-            src="{% static 'veenails/images/services/basic-nail-care-pexels-16041439.jpeg' %}"
-            alt="A nail technician gently filing a client's natural nails"
-            loading="lazy"
-            decoding="async">
-        </div>
-        <div class="service-showcase-content">
-          <h3>Basic Nail Care</h3>
-          <ul class="service-showcase-list">
-            <li>Manicure</li>
-            <li>Pedicure</li>
-            <li>Nail Soak Off</li>
-          </ul>
-          <span class="service-showcase-link">
-            See price list <span aria-hidden="true">↗</span>
-          </span>
-        </div>
-      </a>
-
-      <a
-        class="service-showcase-card"
-        href="{% url 'prices' %}#gel-nail-services"
-        aria-label="See the Gel Nail Services price list">
-        <div class="service-showcase-image">
-          <img
-            src="{% static 'veenails/images/services/gel-services-pexels-3997392.jpeg' %}"
-            alt="Red gel nails curing under a salon UV lamp"
-            loading="lazy"
-            decoding="async">
-        </div>
-        <div class="service-showcase-content">
-          <h3>Gel Nail Services</h3>
-          <ul class="service-showcase-list">
-            <li>Gel Polish Painting</li>
-            <li>Gel Nail Art</li>
-          </ul>
-          <span class="service-showcase-link">
-            See price list <span aria-hidden="true">↗</span>
-          </span>
-        </div>
-      </a>
-
-      <a
-        class="service-showcase-card"
-        href="{% url 'prices' %}#nail-extensions-enhancements"
-        aria-label="See the Nail Extensions and Enhancements price list">
-        <div class="service-showcase-image">
-          <img
-            src="{% static 'veenails/images/services/nail-extensions-pexels-16363473.jpeg' %}"
-            alt="A nail technician applying an extension to a client's nail"
-            loading="lazy"
-            decoding="async">
-        </div>
-        <div class="service-showcase-content">
-          <h3>Nail Extensions &amp; Enhancements</h3>
-          <ul class="service-showcase-list">
-            <li>Gel with Extensions</li>
-            <li>Acrylic Overlay</li>
-            <li>Acrylic with Extensions</li>
-          </ul>
-          <span class="service-showcase-link">
-            See price list <span aria-hidden="true">↗</span>
-          </span>
-        </div>
-      </a>
-
-      <a
-        class="service-showcase-card"
-        href="{% url 'prices' %}#custom-nail-services"
-        aria-label="See the Custom Nail Services price list">
-        <div class="service-showcase-image">
-          <img
-            src="/media/SV1.jpeg"
-            alt="A DO’VEE custom press-on nail set displayed on its branded card"
-            loading="lazy"
-            decoding="async">
-        </div>
-        <div class="service-showcase-content">
-          <h3>Custom Nail Services</h3>
-          <ul class="service-showcase-list">
-            <li>Press-on Nails</li>
-          </ul>
-          <span class="service-showcase-link">
-            See price list <span aria-hidden="true">↗</span>
-          </span>
-        </div>
-      </a>
-
-      <a
-        class="service-showcase-card"
-        href="{% url 'prices' %}#biab-builder-in-a-bottle"
-        aria-label="See the BIAB price list">
-        <div class="service-showcase-image">
-          <img
-            src="{% static 'veenails/images/services/biab-pexels-30294770.jpeg' %}"
-            alt="A brush lifting builder gel from its pot"
-            loading="lazy"
-            decoding="async">
-        </div>
-        <div class="service-showcase-content">
-          <h3>BIAB</h3>
-          <ul class="service-showcase-list">
-            <li>Builder in a Bottle</li>
-          </ul>
-          <span class="service-showcase-link">
-            See price list <span aria-hidden="true">↗</span>
-          </span>
-        </div>
-      </a>
+      {% for group in service_categories %}
+        <a
+          class="service-showcase-card"
+          href="{% url 'prices' %}#{{ group.anchor }}"
+          aria-label="See the {{ group.category.name }} price list">
+          <div class="service-showcase-image">
+            {% if group.category.image %}
+              <img
+                src="{{ group.category.image.url }}"
+                alt="{{ group.category.name }} nail services"
+                loading="lazy"
+                decoding="async">
+            {% elif group.service_image_url %}
+              <img
+                src="{{ group.service_image_url }}"
+                alt="{{ group.category.name }} nail services"
+                loading="lazy"
+                decoding="async">
+            {% elif group.path %}
+              <img
+                src="{% static group.path %}"
+                alt="{{ group.alt }}"
+                loading="lazy"
+                decoding="async">
+            {% elif group.url %}
+              <img
+                src="{{ group.url }}"
+                alt="{{ group.alt }}"
+                loading="lazy"
+                decoding="async">
+            {% endif %}
+          </div>
+          <div class="service-showcase-content">
+            <h3>{{ group.category.name }}</h3>
+            <ul class="service-showcase-list">
+              {% for service in group.services %}
+                <li>{{ service.name }}</li>
+              {% endfor %}
+            </ul>
+            <span class="service-showcase-link">
+              See price list <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </a>
+      {% endfor %}
     </div>
   </section>
 

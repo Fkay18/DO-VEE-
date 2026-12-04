@@ -3,6 +3,111 @@ const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
 
+const themeStorageKey = "do-vee-theme";
+const themeToggle = document.querySelector("[data-theme-toggle]");
+const themeIcon = document.querySelector("[data-theme-icon]");
+const themeLabel = document.querySelector("[data-theme-label]");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+const applyTheme = (theme) => {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+  if (themeToggle) {
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute(
+      "aria-label",
+      `Switch to ${isDark ? "light" : "dark"} mode`,
+    );
+  }
+
+  if (themeIcon) {
+    themeIcon.textContent = isDark ? "☀" : "☾";
+  }
+
+  if (themeLabel) {
+    themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+  }
+
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute(
+      "content",
+      isDark ? "#11121a" : "#ffffff",
+    );
+  }
+};
+
+applyTheme(localStorage.getItem(themeStorageKey) === "dark" ? "dark" : "light");
+
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const nextTheme =
+      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    localStorage.setItem(themeStorageKey, nextTheme);
+  });
+}
+document.documentElement.classList.add("theme-enhanced");
+
+const siteHeader = document.querySelector(".site-header");
+const navToggle = document.querySelector("[data-nav-toggle]");
+const primaryNavigation = document.querySelector("#primary-navigation");
+const navLabel = document.querySelector("[data-nav-label]");
+
+if (siteHeader && navToggle && primaryNavigation) {
+  const setNavigationOpen = (isOpen) => {
+    navToggle.setAttribute("aria-expanded", String(isOpen));
+    navToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation menu" : "Open navigation menu",
+    );
+    navToggle.classList.toggle("is-open", isOpen);
+    primaryNavigation.classList.toggle("is-open", isOpen);
+
+    if (navLabel) {
+      navLabel.textContent = isOpen ? "Close" : "Menu";
+    }
+  };
+
+  navToggle.addEventListener("click", () => {
+    setNavigationOpen(navToggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  primaryNavigation.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a")) {
+      setNavigationOpen(false);
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (
+      navToggle.getAttribute("aria-expanded") === "true" &&
+      event.target instanceof Node &&
+      !siteHeader.contains(event.target)
+    ) {
+      setNavigationOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      navToggle.getAttribute("aria-expanded") === "true"
+    ) {
+      setNavigationOpen(false);
+      navToggle.focus();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 1024) {
+      setNavigationOpen(false);
+    }
+  });
+
+  document.documentElement.classList.add("menu-enhanced");
+}
+
 const progressBar = document.querySelector(".scroll-progress");
 let scrollUpdateScheduled = false;
 
