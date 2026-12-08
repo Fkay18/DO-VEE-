@@ -1,22 +1,37 @@
 {% extends "veenails/base.html" %}
 {% load humanize %}
+{% load static %}
 
 {% block title %}Price List | {{ business.business_name|default:"DO’VEE" }}{% endblock %}
 {% block meta_description %}Explore nail care and enhancement prices at {{ business.business_name|default:"DO’VEE" }}.{% endblock %}
 
 {% block content %}
   <section class="page-hero prices-hero">
-    <p class="eyebrow"><span aria-hidden="true"></span> THOUGHTFUL CARE, CLEAR PRICING</p>
-    <h1>Find your<br><em>perfect set.</em></h1>
-    <p>
-      Browse our nail care menu and choose the service that feels right for you.
-      These are estimated Lagos prices, shown in
-      {{ business.currency_symbol|default:"₦" }}. We’ll confirm your final quote
-      before your appointment.
-    </p>
-    <a class="button button-dark" href="{% url 'home' %}#book">
-      Book a visit <span aria-hidden="true">↗</span>
-    </a>
+    <div class="page-hero-copy">
+      <p class="eyebrow"><span aria-hidden="true"></span> THOUGHTFUL CARE, CLEAR PRICING</p>
+      <h1>Find your<br><em>perfect set.</em></h1>
+      <p>
+        Browse our nail care menu and choose the service that feels right for you.
+        These are estimated Lagos prices, shown in
+        {{ business.currency_symbol|default:"₦" }}. We’ll confirm your final quote
+        before your appointment.
+      </p>
+      <a class="button button-dark" href="{% url 'home' %}#book">
+        Book a visit <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <figure class="page-hero-visual">
+      <img
+        src="/media/pin%203.jpg"
+        alt="Pink and white stiletto nail art with gold details and floral accents"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high">
+      <figcaption class="page-hero-glass">
+        <span>Lagos service guide</span>
+        <strong>Clear prices, thoughtful care</strong>
+      </figcaption>
+    </figure>
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
@@ -33,6 +48,9 @@
           <div class="price-category-heading">
             <p class="eyebrow">NAIL CARE MENU / 0{{ forloop.counter }}</p>
             <h2>{{ group.category.name }}</h2>
+            {% if forloop.first %}
+              {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--prices" photo="veenails/images/services/biab-pexels-30294770.jpeg" note="Choose the service that suits your routine, then book with confidence." %}
+            {% endif %}
           </div>
 
           <div class="price-list">
@@ -75,5 +93,15 @@
         </a>
       </div>
     {% endif %}
+  </section>
+
+  <section class="page-cta prices-cta">
+    <p class="eyebrow">YOUR NEXT FAVORITE SERVICE</p>
+    <h2>Good nails start with<br><em>a little care.</em></h2>
+    <div class="hero-actions">
+      <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
+      <a class="page-cta-link" href="{% url 'contact' %}">Ask us about a service</a>
+    </div>
+    {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/basic-nail-care-pexels-6135675.jpeg" note="Choose the care that feels right; we will help with the rest." %}
   </section>
 {% endblock %}

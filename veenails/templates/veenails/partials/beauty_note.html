@@ -1,0 +1,12 @@
+{% load static %}
+<aside class="beauty-note {{ note_class }}">
+  <img
+    src="{% if photo|slice:':4' == 'http' %}{{ photo }}{% else %}{% static photo %}{% endif %}"
+    alt=""
+    loading="lazy"
+    decoding="async">
+  <div>
+    <span>DO’VEE NAIL NOTE</span>
+    <p>{{ note }}</p>
+  </div>
+</aside>

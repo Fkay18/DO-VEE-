@@ -264,6 +264,7 @@
         We believe the best recommendation is how you feel when you leave.
         Come by and make your own little story.
       </p>
+      {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--reviews" photo="veenails/images/services/basic-nail-care-pexels-6135675.jpeg" note="A little care between visits helps keep natural nails feeling their best." %}
     {% endif %}
   </section>
 
@@ -275,6 +276,8 @@
       <p class="eyebrow">WE’RE JUST A MESSAGE AWAY</p>
       <h2>Let’s make something<br><em>beautiful.</em></h2>
     </div>
+
+    <p class="home-cta-note">A little color, a thoughtful detail, and a moment that feels like yours.</p>
 
     <a class="button button-light" href="{% url 'contact' %}">
       Visit our contact page <span aria-hidden="true">↗</span>

@@ -1,4 +1,5 @@
 {% extends "veenails/base.html" %}
+{% load static %}
 
 {% block title %}Contact | {{ business.business_name|default:"DO’VEE" }}{% endblock %}
 {% block meta_description %}Contact {{ business.business_name|default:"DO’VEE" }} to ask a question or plan your next nail appointment.{% endblock %}
@@ -6,10 +7,24 @@
 {% block content %}
   <!-- Contact page introduction -->
   <section class="page-hero contact-hero">
-    <p class="eyebrow"><span aria-hidden="true"></span> WE’RE HERE FOR YOU</p>
-    <h1>Let’s talk<br><em>beautiful.</em></h1>
-    <p>Questions, appointment plans, or a fresh idea? We’d love to hear from you.</p>
-    <a class="button button-dark" href="#send-message">Send us a note <span aria-hidden="true">↓</span></a>
+    <div class="page-hero-copy">
+      <p class="eyebrow"><span aria-hidden="true"></span> WE’RE HERE FOR YOU</p>
+      <h1>Let’s talk<br><em>beautiful.</em></h1>
+      <p>Questions, appointment plans, or a fresh idea? We’d love to hear from you.</p>
+      <a class="button button-dark" href="#send-message">Send us a note <span aria-hidden="true">↓</span></a>
+    </div>
+    <figure class="page-hero-visual">
+      <img
+        src="/media/pin%202.jpg"
+        alt="A close-up French pedicure with soft pink polish"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high">
+      <figcaption class="page-hero-glass">
+        <span>Care, up close</span>
+        <strong>Here when you need us</strong>
+      </figcaption>
+    </figure>
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
@@ -72,6 +87,8 @@
           </a>
         </div>
       </div>
+
+      {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--contact" photo="https://images.unsplash.com/photo-1632345031435-8727f6897d53?w=400" note="A quick message helps us find the right service and time for you." %}
     </div>
 
     <!-- Contact message form -->
@@ -101,5 +118,6 @@
     <p class="eyebrow">READY FOR YOUR NEXT SET?</p>
     <h2>Let’s get you<br><em>booked in.</em></h2>
     <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
+    {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/nail-extensions-pexels-16363473.jpeg" note="Every beautiful appointment starts with a good conversation." %}
   </section>
 {% endblock %}

@@ -167,6 +167,62 @@ class BrandedPageTests(TestCase):
         self.assertTemplateUsed(response, "veenails/base.html")
         self.assertContains(response, "Beauty, made")
 
+    def test_all_pages_include_faded_nail_care_notes(self):
+        page_photos = (
+            ("home", "/static/veenails/images/services/basic-nail-care-pexels-6135675.jpeg"),
+            ("about", "/static/veenails/images/services/nail-extensions-pexels-16363473.jpeg"),
+            ("contact", "https://images.unsplash.com/photo-1632345031435-8727f6897d53"),
+            ("prices", "/static/veenails/images/services/biab-pexels-30294770.jpeg"),
+            ("gallery", "/static/veenails/images/services/press-on-nails-pexels-8476207.jpeg"),
+        )
+
+        for page_name, photo_url in page_photos:
+            with self.subTest(page=page_name):
+                response = self.client.get(reverse(page_name))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'class="beauty-note ')
+                self.assertContains(response, "DO’VEE NAIL NOTE")
+                self.assertContains(response, photo_url)
+
+    def test_homepage_places_editorial_notes_in_open_sections(self):
+        response = self.client.get(reverse("home"))
+        content = response.content.decode()
+        reviews_section = content.split(
+            '<section class="reviews-section" id="reviews">', 1
+        )[1].split("</section>", 1)[0]
+        contact_cta = content.split(
+            '<section class="home-contact-cta">', 1
+        )[1].split("</section>", 1)[0]
+
+        self.assertIn("beauty-note--reviews", reviews_section)
+        self.assertIn("home-cta-note", contact_cta)
+
+    def test_interior_ctas_include_editorial_notes(self):
+        for page_name in ("about", "contact", "prices", "gallery"):
+            with self.subTest(page=page_name):
+                response = self.client.get(reverse(page_name))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'class="beauty-note beauty-note--cta"')
+
+    def test_interior_page_heroes_include_selected_images_and_glass_captions(self):
+        hero_images = (
+            ("about", "/media/pin%201.jpg"),
+            ("contact", "/media/pin%202.jpg"),
+            ("prices", "/media/pin%203.jpg"),
+            ("gallery", "/media/pin%204.jpg"),
+        )
+
+        for page_name, image_url in hero_images:
+            with self.subTest(page=page_name):
+                response = self.client.get(reverse(page_name))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'class="page-hero-visual"')
+                self.assertContains(response, f'src="{image_url}"')
+                self.assertContains(response, 'class="page-hero-glass"')
+
     def test_gallery_page_displays_the_restored_project_images(self):
         response = self.client.get(reverse("gallery"))
         homepage_response = self.client.get(reverse("home"))

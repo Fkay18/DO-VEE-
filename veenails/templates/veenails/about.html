@@ -1,4 +1,5 @@
 {% extends "veenails/base.html" %}
+{% load static %}
 
 {% block title %}Our Story | {{ business.business_name|default:"DO’VEE" }}{% endblock %}
 {% block meta_description %}Get to know {{ business.business_name|default:"DO’VEE" }} and our approach to nail care, creativity, and beauty.{% endblock %}
@@ -6,10 +7,24 @@
 {% block content %}
   <!-- About page introduction -->
   <section class="page-hero about-hero">
-    <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE ABOUT US</p>
-    <h1>Beauty, made<br><em>uniquely you.</em></h1>
-    <p>{{ business.tagline|default:"Building the uniqueness in beauty." }}</p>
-    <a class="button button-dark" href="{% url 'home' %}#book">Come meet us <span aria-hidden="true">↗</span></a>
+    <div class="page-hero-copy">
+      <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE ABOUT US</p>
+      <h1>Beauty, made<br><em>uniquely you.</em></h1>
+      <p>{{ business.tagline|default:"Building the uniqueness in beauty." }}</p>
+      <a class="button button-dark" href="{% url 'home' %}#book">Come meet us <span aria-hidden="true">↗</span></a>
+    </div>
+    <figure class="page-hero-visual">
+      <img
+        src="/media/pin%201.jpg"
+        alt="Hands with leopard-print and gold-accented nail art"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high">
+      <figcaption class="page-hero-glass">
+        <span>Thoughtful care</span>
+        <strong>A moment just for you</strong>
+      </figcaption>
+    </figure>
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
@@ -54,6 +69,8 @@
         <p>Bring us a color, a reference, or a brand-new idea. We love making it yours.</p>
       </article>
     </div>
+
+    {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--about" photo="veenails/images/services/nail-extensions-pexels-16363473.jpeg" note="Your favorite colors and details are what make a set feel like you." %}
   </section>
 
   <!-- About page call to action -->
@@ -64,5 +81,6 @@
       <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
       <a class="page-cta-link" href="{% url 'contact' %}">Have a question? Contact us</a>
     </div>
+    {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/press-on-nails-pexels-8476207.jpeg" note="Make space for the colors, shape and details that feel like you." %}
   </section>
 {% endblock %}

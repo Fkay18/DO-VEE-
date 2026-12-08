@@ -32,7 +32,7 @@ const applyTheme = (theme) => {
   if (themeColorMeta) {
     themeColorMeta.setAttribute(
       "content",
-      isDark ? "#11121a" : "#ffffff",
+      isDark ? "#11121a" : "#EEF0FB",
     );
   }
 };

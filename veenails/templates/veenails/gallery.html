@@ -1,4 +1,5 @@
 {% extends "veenails/base.html" %}
+{% load static %}
 
 {% block title %}Our Work | {{ business.business_name|default:"DO’VEE" }}{% endblock %}
 {% block meta_description %}Explore nail designs and sets from {{ business.business_name|default:"DO’VEE" }}.{% endblock %}
@@ -6,10 +7,24 @@
 {% block content %}
   <!-- Gallery page introduction -->
   <section class="page-hero gallery-hero">
-    <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE DO’VEE INSPIRATION</p>
-    <h1>Our work.<br><em>Your next idea.</em></h1>
-    <p>Every set is a chance to make something personal. Find a color, a detail, or a whole new mood.</p>
-    <a class="button button-dark" href="{% url 'home' %}#book">Create your own <span aria-hidden="true">↗</span></a>
+    <div class="page-hero-copy">
+      <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE DO’VEE INSPIRATION</p>
+      <h1>Our work.<br><em>Your next idea.</em></h1>
+      <p>Every set is a chance to make something personal. Find a color, a detail, or a whole new mood.</p>
+      <a class="button button-dark" href="{% url 'home' %}#book">Create your own <span aria-hidden="true">↗</span></a>
+    </div>
+    <figure class="page-hero-visual">
+      <img
+        src="/media/pin%204.jpg"
+        alt="Glossy brown and nude nail designs with gold accents"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high">
+      <figcaption class="page-hero-glass">
+        <span>Nail art inspiration</span>
+        <strong>A set that feels like you</strong>
+      </figcaption>
+    </figure>
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
@@ -19,6 +34,7 @@
       <h4 class="eyebrow">THE DO’VEE LOOKBOOK</h4>
       <h2>Made for you,<br><em>finished with care.</em></h2>
       <p>Browse our recent designs and bring your favorite inspiration to your next appointment.</p>
+      {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--gallery" photo="veenails/images/services/press-on-nails-pexels-8476207.jpeg" note="Bring a design you love; we can make the details your own." %}
     </div>
 
     {% if gallery_items %}
@@ -101,5 +117,6 @@
       <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
       <a class="page-cta-link" href="{% url 'contact' %}">Ask about a design</a>
     </div>
+    {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/gel-services-pexels-3997392.jpeg" note="Save a detail you love and we can make it your own." %}
   </section>
 {% endblock %}
