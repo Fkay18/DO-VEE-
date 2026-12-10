@@ -9,8 +9,8 @@ from .models import BusinessSettings, Category, Gallery, Review, Service
 
 DEFAULT_CATEGORY_CARD_IMAGES = {
     "basic-nail-care": {
-        "path": "veenails/images/services/basic-nail-care-pexels-16041439.jpeg",
-        "alt": "A nail technician filing natural nails",
+        "path": "veenails/images/services/basic-nail-care-pin-11.jpg",
+        "alt": "A hand with glossy burgundy almond-shaped nails",
     },
     "gel-nail-services": {
         "path": "veenails/images/services/gel-services-pexels-3997392.jpeg",
@@ -25,7 +25,7 @@ DEFAULT_CATEGORY_CARD_IMAGES = {
         "alt": "A DO’VEE custom press-on nail design, DV6",
     },
     "biab-builder-in-a-bottle": {
-        "path": "veenails/images/services/biab-pexels-30294770.jpeg",
+        "path": "veenails/images/services/biab-pin-10.jpg",
         "alt": "A brush lifting builder gel from its pot",
     },
 }

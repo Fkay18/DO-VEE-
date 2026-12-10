@@ -67,6 +67,10 @@ class Service(models.Model):
 
 
 class Appointment(models.Model):
+    class Location(models.TextChoices):
+        HOME = "home", "Home service"
+        STUDIO = "studio", "At the studio"
+
     class Status(models.TextChoices):
         PENDING = "pending", "Pending confirmation"
         CONFIRMED = "confirmed", "Confirmed"
@@ -75,6 +79,18 @@ class Appointment(models.Model):
 
     service = models.ForeignKey(
         Service, on_delete=models.PROTECT, related_name="appointments"
+    )
+    location = models.CharField(
+        "Appointment location",
+        max_length=8,
+        choices=Location.choices,
+        default=Location.STUDIO,
+    )
+    address = models.CharField(
+        "Home service address",
+        max_length=240,
+        blank=True,
+        default="",
     )
     customer_name = models.CharField(max_length=120)
     email = models.EmailField()

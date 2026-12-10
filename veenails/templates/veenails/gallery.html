@@ -11,7 +11,7 @@
       <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE DO’VEE INSPIRATION</p>
       <h1>Our work.<br><em>Your next idea.</em></h1>
       <p>Every set is a chance to make something personal. Find a color, a detail, or a whole new mood.</p>
-      <a class="button button-dark" href="{% url 'home' %}#book">Create your own <span aria-hidden="true">↗</span></a>
+      <a class="button button-dark" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Create your own <span aria-hidden="true">↗</span></a>
     </div>
     <figure class="page-hero-visual">
       <img
@@ -26,6 +26,15 @@
       </figcaption>
     </figure>
     <span class="page-hero-orbit" aria-hidden="true"></span>
+  </section>
+
+  <section class="interior-feature interior-feature--gallery" aria-labelledby="gallery-video-title">
+    {% include "veenails/partials/pinterest_video.html" with pin_id="1047931407052268466" video_class="interior-feature-video" video_description="Watch a DO’VEE nail-art video on Pinterest" %}
+    <div class="interior-feature-copy">
+      <p class="eyebrow">FROM THE DO’VEE LOOKBOOK</p>
+      <h2 id="gallery-video-title">Details that make<br><em>the difference.</em></h2>
+      <p>A glimpse of the color, craft, and care behind a DO’VEE set.</p>
+    </div>
   </section>
 
   <!-- Nail design gallery -->
@@ -114,9 +123,10 @@
     <p class="eyebrow">SAVE YOUR FAVORITE IDEA</p>
     <h2>Let’s make your<br><em>next set yours.</em></h2>
     <div class="hero-actions">
-      <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
+      <a class="button button-light" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Request an appointment <span aria-hidden="true">↗</span></a>
       <a class="page-cta-link" href="{% url 'contact' %}">Ask about a design</a>
     </div>
     {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/gel-services-pexels-3997392.jpeg" note="Save a detail you love and we can make it your own." %}
   </section>
+  <script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
 {% endblock %}

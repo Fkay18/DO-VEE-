@@ -3,113 +3,166 @@ const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
 
-const themeStorageKey = "do-vee-theme";
+const progressBar = document.querySelector(".scroll-progress");
+let scrollUpdateScheduled = false;
+
+// Keep the theme control available on every page and preserve the visitor's choice.
 const themeToggle = document.querySelector("[data-theme-toggle]");
-const themeIcon = document.querySelector("[data-theme-icon]");
-const themeLabel = document.querySelector("[data-theme-label]");
-const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-
-const applyTheme = (theme) => {
-  const isDark = theme === "dark";
-  document.documentElement.dataset.theme = isDark ? "dark" : "light";
-
-  if (themeToggle) {
-    themeToggle.setAttribute("aria-pressed", String(isDark));
-    themeToggle.setAttribute(
-      "aria-label",
-      `Switch to ${isDark ? "light" : "dark"} mode`,
-    );
-  }
-
-  if (themeIcon) {
-    themeIcon.textContent = isDark ? "☀" : "☾";
-  }
-
-  if (themeLabel) {
-    themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
-  }
-
-  if (themeColorMeta) {
-    themeColorMeta.setAttribute(
-      "content",
-      isDark ? "#11121a" : "#EEF0FB",
-    );
-  }
-};
-
-applyTheme(localStorage.getItem(themeStorageKey) === "dark" ? "dark" : "light");
+const themeColor = document.querySelector('meta[name="theme-color"]');
 
 if (themeToggle) {
+  const updateThemeControl = () => {
+    const isDark = document.documentElement.dataset.theme === "dark";
+    const nextThemeLabel = isDark ? "Switch to light mode" : "Switch to dark mode";
+
+    themeToggle.setAttribute("aria-label", nextThemeLabel);
+    themeToggle.setAttribute("title", nextThemeLabel);
+    themeColor?.setAttribute("content", isDark ? "#11131b" : "#171fc5");
+  };
+
+  updateThemeControl();
   themeToggle.addEventListener("click", () => {
     const nextTheme =
       document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    applyTheme(nextTheme);
-    localStorage.setItem(themeStorageKey, nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    updateThemeControl();
+
+    try {
+      localStorage.setItem("dovee-theme", nextTheme);
+    } catch (error) {
+      console.error("DO’VEE could not save the theme preference.", error);
+    }
   });
 }
-document.documentElement.classList.add("theme-enhanced");
 
-const siteHeader = document.querySelector(".site-header");
 const navToggle = document.querySelector("[data-nav-toggle]");
-const primaryNavigation = document.querySelector("#primary-navigation");
-const navLabel = document.querySelector("[data-nav-label]");
+const siteNav = document.querySelector("#site-nav-menu");
 
-if (siteHeader && navToggle && primaryNavigation) {
-  const setNavigationOpen = (isOpen) => {
+if (navToggle && siteNav) {
+  const closeNavigation = () => {
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.setAttribute("aria-label", "Open navigation menu");
+    siteNav.classList.remove("is-open");
+  };
+
+  navToggle.addEventListener("click", () => {
+    const isOpen = navToggle.getAttribute("aria-expanded") !== "true";
     navToggle.setAttribute("aria-expanded", String(isOpen));
     navToggle.setAttribute(
       "aria-label",
       isOpen ? "Close navigation menu" : "Open navigation menu",
     );
-    navToggle.classList.toggle("is-open", isOpen);
-    primaryNavigation.classList.toggle("is-open", isOpen);
-
-    if (navLabel) {
-      navLabel.textContent = isOpen ? "Close" : "Menu";
-    }
-  };
-
-  navToggle.addEventListener("click", () => {
-    setNavigationOpen(navToggle.getAttribute("aria-expanded") !== "true");
+    siteNav.classList.toggle("is-open", isOpen);
   });
 
-  primaryNavigation.addEventListener("click", (event) => {
+  siteNav.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest("a")) {
-      setNavigationOpen(false);
+      closeNavigation();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeNavigation();
     }
   });
 
   document.addEventListener("click", (event) => {
     if (
-      navToggle.getAttribute("aria-expanded") === "true" &&
       event.target instanceof Node &&
-      !siteHeader.contains(event.target)
+      !siteNav.contains(event.target) &&
+      !navToggle.contains(event.target)
     ) {
-      setNavigationOpen(false);
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (
-      event.key === "Escape" &&
-      navToggle.getAttribute("aria-expanded") === "true"
-    ) {
-      setNavigationOpen(false);
-      navToggle.focus();
+      closeNavigation();
     }
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 1024) {
-      setNavigationOpen(false);
+    if (window.innerWidth > 1100) {
+      closeNavigation();
     }
   });
-
-  document.documentElement.classList.add("menu-enhanced");
 }
 
-const progressBar = document.querySelector(".scroll-progress");
-let scrollUpdateScheduled = false;
+// Send valid booking and contact form details directly to the studio on WhatsApp.
+document.querySelectorAll("[data-whatsapp-form]").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (!(form instanceof HTMLFormElement)) {
+      return;
+    }
+
+    const whatsappUrl = form.dataset.whatsappUrl;
+    const intro = form.dataset.whatsappIntro;
+    if (!whatsappUrl || !intro) {
+      return;
+    }
+
+    const details = Array.from(new FormData(form).entries())
+      .filter(
+        ([name, value]) =>
+          name !== "csrfmiddlewaretoken" &&
+          name !== "form_type" &&
+          typeof value === "string" &&
+          value.trim(),
+      )
+      .map(([name, value]) => {
+        const control = form.elements.namedItem(name);
+        const label =
+          control instanceof HTMLInputElement ||
+          control instanceof HTMLSelectElement ||
+          control instanceof HTMLTextAreaElement
+            ? control.labels?.[0]?.textContent.trim().replace(/:\s*$/, "") ||
+              name
+            : name;
+        const detail =
+          control instanceof HTMLSelectElement
+            ? control.selectedOptions[0]?.textContent.trim() || value
+            : value;
+        return `${label}: ${detail}`;
+      });
+
+    try {
+      const destination = new URL(whatsappUrl);
+      destination.searchParams.set(
+        "text",
+        [intro, ...details].join("\n"),
+      );
+      event.preventDefault();
+      window.location.assign(destination.toString());
+    } catch (error) {
+      console.error("Could not prepare the WhatsApp message.", error);
+    }
+  });
+});
+
+document.querySelectorAll("[data-appointment-location]").forEach((locationField) => {
+  if (!(locationField instanceof HTMLSelectElement)) {
+    return;
+  }
+
+  const form = locationField.closest("form");
+  const addressField = form?.querySelector("[data-home-address-field]");
+  const addressInput = addressField?.querySelector("input");
+  const studioAddressNote = form?.querySelector("[data-studio-address-note]");
+  if (
+    !(addressField instanceof HTMLElement) ||
+    !(addressInput instanceof HTMLInputElement) ||
+    !(studioAddressNote instanceof HTMLElement)
+  ) {
+    console.error("Appointment location details could not be initialized.");
+    return;
+  }
+
+  const updateAddressField = () => {
+    const isHomeService = locationField.value === "home";
+    addressField.hidden = !isHomeService;
+    addressInput.required = isHomeService;
+    studioAddressNote.hidden = isHomeService;
+  };
+
+  locationField.addEventListener("change", updateAddressField);
+  updateAddressField();
+});
 
 // Keep the cobalt progress indicator in sync without updating on every scroll event.
 const updateScrollProgress = () => {
@@ -138,6 +191,127 @@ window.addEventListener(
 );
 window.addEventListener("resize", updateScrollProgress);
 updateScrollProgress();
+
+const heroCarousel = document.querySelector("[data-hero-carousel]");
+
+if (heroCarousel) {
+  const heroSlides = Array.from(
+    heroCarousel.querySelectorAll("[data-hero-slide]"),
+  );
+  const heroControls = Array.from(
+    heroCarousel.querySelectorAll("[data-hero-slide-to]"),
+  );
+
+  if (heroSlides.length > 1 && heroControls.length === heroSlides.length) {
+    let activeHeroSlide = Math.max(
+      heroSlides.findIndex((slide) => slide.classList.contains("is-active")),
+      0,
+    );
+    let rotationTimer;
+
+    const showHeroSlide = (index) => {
+      activeHeroSlide = index;
+      heroSlides.forEach((slide, slideIndex) => {
+        slide.classList.toggle("is-active", slideIndex === activeHeroSlide);
+      });
+      heroControls.forEach((control, controlIndex) => {
+        const isActive = controlIndex === activeHeroSlide;
+        control.classList.toggle("is-active", isActive);
+        control.setAttribute("aria-pressed", String(isActive));
+      });
+    };
+
+    const startHeroRotation = () => {
+      window.clearInterval(rotationTimer);
+      if (prefersReducedMotion || document.hidden) {
+        return;
+      }
+
+      rotationTimer = window.setInterval(() => {
+        showHeroSlide((activeHeroSlide + 1) % heroSlides.length);
+      }, 5000);
+    };
+
+    heroControls.forEach((control, index) => {
+      control.addEventListener("click", () => {
+        showHeroSlide(index);
+        startHeroRotation();
+      });
+    });
+
+    document.addEventListener("visibilitychange", startHeroRotation);
+    startHeroRotation();
+  }
+}
+
+// Start Pinterest nail videos when visible and pause them when scrolled away.
+const pinterestVideoCards = document.querySelectorAll(".pinterest-video-card");
+
+if (pinterestVideoCards.length) {
+  const visiblePinterestCards = new WeakSet();
+
+  const playPinterestVideo = (card) => {
+    const video = card.querySelector("video");
+    if (!video || !video.paused) {
+      return;
+    }
+
+    video.muted = true;
+    video.playsInline = true;
+    video.play().catch((error) => {
+      if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+        console.error("Pinterest video could not autoplay.", error);
+      }
+    });
+  };
+
+  const pausePinterestVideo = (card) => {
+    card.querySelector("video")?.pause();
+  };
+
+  if ("IntersectionObserver" in window) {
+    const videoVisibilityObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visiblePinterestCards.add(entry.target);
+            playPinterestVideo(entry.target);
+          } else {
+            visiblePinterestCards.delete(entry.target);
+            pausePinterestVideo(entry.target);
+          }
+        });
+      },
+      { threshold: 0.05 },
+    );
+
+    const videoEmbedObserver = new MutationObserver((entries) => {
+      entries.forEach((entry) => {
+        const card = entry.target.closest(".pinterest-video-card");
+        if (card && visiblePinterestCards.has(card)) {
+          playPinterestVideo(card);
+        }
+      });
+    });
+
+    pinterestVideoCards.forEach((card) => {
+      videoVisibilityObserver.observe(card);
+      videoEmbedObserver.observe(card, { childList: true, subtree: true });
+    });
+  }
+
+  pinterestVideoCards.forEach((card) => {
+    card.addEventListener("pointerover", (event) => {
+      if (event.pointerType === "mouse" && !card.contains(event.relatedTarget)) {
+        playPinterestVideo(card);
+      }
+    });
+
+    card.addEventListener("focusin", () => {
+      playPinterestVideo(card);
+    });
+  });
+}
 
 // Filter gallery designs by their Admin-assigned category.
 const galleryFilterButtons = document.querySelectorAll("[data-gallery-filter]");
@@ -172,33 +346,6 @@ if (galleryFilterButtons.length && galleryGrid) {
       }
     });
   });
-}
-
-if (!prefersReducedMotion) {
-  // Add pointer-driven depth on devices with a precise pointer.
-  const hero = document.querySelector(".hero");
-  const heroImage = document.querySelector(".hero-image-wrap");
-  const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)");
-
-  if (hero && heroImage && supportsHover.matches) {
-    hero.addEventListener("pointermove", (event) => {
-      const bounds = hero.getBoundingClientRect();
-      const offsetX = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const offsetY = (event.clientY - bounds.top) / bounds.height - 0.5;
-
-      hero.style.setProperty("--ambient-x", `${offsetX * -28}px`);
-      hero.style.setProperty("--ambient-y", `${offsetY * -22}px`);
-      heroImage.style.setProperty("--image-shift-x", `${offsetX * -9}px`);
-      heroImage.style.setProperty("--image-shift-y", `${offsetY * -9}px`);
-    });
-
-    hero.addEventListener("pointerleave", () => {
-      hero.style.setProperty("--ambient-x", "0px");
-      hero.style.setProperty("--ambient-y", "0px");
-      heroImage.style.setProperty("--image-shift-x", "0px");
-      heroImage.style.setProperty("--image-shift-y", "0px");
-    });
-  }
 }
 
 // Reveal sections as they enter the viewport.

@@ -1,27 +1,40 @@
 {% load static %}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <!-- Page metadata -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{% block meta_description %}{{ business.tagline|default:'Building the uniqueness in beauty.' }}{% endblock %}">
-  <meta name="theme-color" content="#EEF0FB">
+  <meta name="theme-color" content="#171fc5">
   <title>{% block title %}{{ business.business_name|default:"DO’VEE" }} | Nail Studio{% endblock %}</title>
 
   <!-- Shared fonts, styles, and motion -->
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("dovee-theme");
+      document.documentElement.dataset.theme =
+        savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+    } catch (error) {
+      console.error("DO’VEE could not read the saved theme preference.", error);
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'veenails/css/site.css' %}?v=47">
-  <script src="{% static 'veenails/js/site.js' %}?v=7" defer></script>
+  <link rel="stylesheet" href="{% static 'veenails/css/site.css' %}?v=81">
+  <script src="{% static 'veenails/js/site.js' %}?v=17" defer></script>
 </head>
 <body>
   <!-- Reading progress -->
   <div class="scroll-progress" aria-hidden="true"></div>
 
   <!-- Brand announcement -->
-  <div class="announcement">Building the uniqueness in beauty.</div>
+  <div class="announcement">Creating the uniqueness in beauty.</div>
 
   <!-- Shared navigation -->
   <header class="site-header">
@@ -33,7 +46,7 @@
       </span>
     </a>
 
-    <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+    <nav class="site-nav" id="site-nav-menu" aria-label="Main navigation">
       <a href="{% url 'home' %}#services">Nail care</a>
       <a href="{% url 'about' %}"{% if request.resolver_match.url_name == "about" %} aria-current="page"{% endif %}>Our story</a>
       <a href="{% url 'gallery' %}"{% if request.resolver_match.url_name == "gallery" %} aria-current="page"{% endif %}>Our work</a>
@@ -42,25 +55,31 @@
       <a class="nav-booking" href="{% url 'home' %}#book">Book a visit <span aria-hidden="true">↗</span></a>
     </nav>
 
-    <div class="header-controls">
-      <button
-        class="nav-toggle"
-        type="button"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="primary-navigation"
-        data-nav-toggle>
-        <span class="nav-toggle-icon" aria-hidden="true"><span></span></span>
-        <span data-nav-label>Menu</span>
-      </button>
+    <div class="header-actions">
       <button
         class="theme-toggle"
         type="button"
+        data-theme-toggle
         aria-label="Switch to dark mode"
-        aria-pressed="false"
-        data-theme-toggle>
-        <span class="theme-toggle-icon" aria-hidden="true" data-theme-icon>☾</span>
-        <span class="theme-toggle-label" data-theme-label>Dark mode</span>
+        title="Switch to dark mode">
+        <svg class="theme-toggle-icon theme-toggle-icon--moon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M20.2 15.6A8.5 8.5 0 0 1 8.4 3.8 8.6 8.6 0 1 0 20.2 15.6Z"></path>
+        </svg>
+        <svg class="theme-toggle-icon theme-toggle-icon--sun" aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+      </button>
+      <button
+        class="nav-toggle"
+        type="button"
+        data-nav-toggle
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="site-nav-menu">
+        <span></span>
+        <span></span>
+        <span></span>
       </button>
     </div>
   </header>
@@ -89,21 +108,18 @@
           <small>NAIL STUDIO</small>
         </span>
       </a>
-      <p class="footer-tagline">Building the uniqueness in beauty.</p>
+      <p class="footer-tagline">Creating the uniqueness in beauty.</p>
       <a class="back-to-top" href="#top">BACK TO TOP ↑</a>
     </div>
 
     <div class="footer-bottom">
       <p class="copyright">© {% now "Y" %} {{ business.business_name|default:"DO’VEE" }}. All rights reserved.</p>
       <div class="footer-socials" aria-label="Social media links">
-        <a href="{{ business.instagram_url|default:'https://www.instagram.com/do_veenails/' }}" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
-        <a href="{{ business.tiktok_url|default:'https://www.tiktok.com/@do_veenails' }}" target="_blank" rel="noopener noreferrer">TikTok <small>@do_veenails</small> <span aria-hidden="true">↗</span></a>
-        {% if business.facebook_url %}
-          <a href="{{ business.facebook_url }}" target="_blank" rel="noopener noreferrer">Facebook <span aria-hidden="true">↗</span></a>
-        {% endif %}
+        <a href="{{ business.instagram_url|default:'https://www.instagram.com/official_doveenails_/' }}" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        <a href="{{ business.tiktok_url|default:'https://www.tiktok.com/@do%27veenails' }}" target="_blank" rel="noopener noreferrer">TikTok <span aria-hidden="true">↗</span></a>
         <a href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="designer-credit">Designed by <span>Fkay Visuals</span></p>
+      <p class="designer-credit">Designed by <span>Fkay_18</span></p>
     </div>
   </footer>
 </body>

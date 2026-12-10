@@ -37,8 +37,15 @@ class ServiceAdmin(admin.ModelAdmin):
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
-    list_display = ("customer_name", "service", "preferred_date", "preferred_time", "status")
-    list_filter = ("status", "preferred_date")
+    list_display = (
+        "customer_name",
+        "service",
+        "location",
+        "preferred_date",
+        "preferred_time",
+        "status",
+    )
+    list_filter = ("status", "location", "preferred_date")
     list_editable = ("status",)
     search_fields = ("customer_name", "email", "phone")
     date_hierarchy = "preferred_date"

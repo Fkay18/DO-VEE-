@@ -17,17 +17,11 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
-
-from veenails import views as veenails_views
+from django.urls import include, path
 
 urlpatterns = [
-    path("", veenails_views.home, name="home"),
-    path("about/", veenails_views.about, name="about"),
-    path("contact/", veenails_views.contact, name="contact"),
-    path("gallery/", veenails_views.gallery, name="gallery"),
-    path("prices/", veenails_views.prices, name="prices"),
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+    path("", include("veenails.urls")),
 ]
 
 if settings.DEBUG:

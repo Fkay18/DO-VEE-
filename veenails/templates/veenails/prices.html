@@ -16,7 +16,7 @@
         {{ business.currency_symbol|default:"₦" }}. We’ll confirm your final quote
         before your appointment.
       </p>
-      <a class="button button-dark" href="{% url 'home' %}#book">
+      <a class="button button-dark" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">
         Book a visit <span aria-hidden="true">↗</span>
       </a>
     </div>
@@ -33,6 +33,15 @@
       </figcaption>
     </figure>
     <span class="page-hero-orbit" aria-hidden="true"></span>
+  </section>
+
+  <section class="interior-feature interior-feature--prices" aria-labelledby="prices-video-title">
+    {% include "veenails/partials/pinterest_video.html" with pin_id="1009650810225165697" video_class="interior-feature-video" video_description="Watch a DO’VEE nail-art video on Pinterest" %}
+    <div class="interior-feature-copy">
+      <p class="eyebrow">A LITTLE SERVICE INSPIRATION</p>
+      <h2 id="prices-video-title">Find a finish<br><em>to fall for.</em></h2>
+      <p>A little nail inspiration before you choose a service and plan your next visit.</p>
+    </div>
   </section>
 
   <section class="price-list-section">
@@ -99,9 +108,10 @@
     <p class="eyebrow">YOUR NEXT FAVORITE SERVICE</p>
     <h2>Good nails start with<br><em>a little care.</em></h2>
     <div class="hero-actions">
-      <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
+      <a class="button button-light" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Request an appointment <span aria-hidden="true">↗</span></a>
       <a class="page-cta-link" href="{% url 'contact' %}">Ask us about a service</a>
     </div>
     {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/basic-nail-care-pexels-6135675.jpeg" note="Choose the care that feels right; we will help with the rest." %}
   </section>
+  <script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
 {% endblock %}

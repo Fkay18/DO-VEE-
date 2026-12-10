@@ -11,7 +11,7 @@
       <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE ABOUT US</p>
       <h1>Beauty, made<br><em>uniquely you.</em></h1>
       <p>{{ business.tagline|default:"Building the uniqueness in beauty." }}</p>
-      <a class="button button-dark" href="{% url 'home' %}#book">Come meet us <span aria-hidden="true">↗</span></a>
+      <a class="button button-dark" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Come meet us <span aria-hidden="true">↗</span></a>
     </div>
     <figure class="page-hero-visual">
       <img
@@ -28,6 +28,15 @@
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
+  <section class="interior-feature interior-feature--about" aria-labelledby="about-video-title">
+    {% include "veenails/partials/pinterest_video.html" with pin_id="1126533294320586167" video_class="interior-feature-video" video_description="Watch a DO’VEE nail-art video on Pinterest" %}
+    <div class="interior-feature-copy">
+      <p class="eyebrow">A LITTLE NAIL INSPIRATION</p>
+      <h2 id="about-video-title">A moment of<br><em>artistry.</em></h2>
+      <p>Thoughtful details, beautiful finishes, and the little moments that make a set feel like you.</p>
+    </div>
+  </section>
+
   <!-- The DO’VEE story -->
   <section class="about-story">
     <div class="about-story-image">
@@ -42,6 +51,22 @@
       <p>{{ business.about|default:"At DO’VEE, we believe beauty is personal. It lives in the colors you love, the details you choose, and the confidence you carry out the door." }}</p>
       <p>We bring care, creativity, and a little joy to every appointment—so your nails feel like your own, only a little more you.</p>
       <a class="text-link" href="{% url 'gallery' %}">See what we create <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <section class="about-story about-founder" aria-labelledby="founder-title">
+    <div class="about-story-image">
+      <img
+        src="{% static 'veenails/images/atubi-victoria.jpg' %}"
+        alt="Atubi Victoria, owner and face of DO’VEE Nail Studio"
+        loading="lazy"
+        decoding="async">
+      <span>THE FACE OF DO’VEE</span>
+    </div>
+    <div class="about-story-copy">
+      <p class="eyebrow">MEET THE OWNER</p>
+      <h2 id="founder-title">Atubi<br><em>Victoria.</em></h2>
+      <p>As the owner and face of DO’VEE, Victoria brings warmth, creativity, and thoughtful care to every set—making each guest feel seen, celebrated, and beautifully themselves.</p>
     </div>
   </section>
 
@@ -78,9 +103,10 @@
     <p class="eyebrow">YOUR NEXT FAVORITE SET STARTS HERE</p>
     <h2>Ready for a little<br><em>DO’VEE moment?</em></h2>
     <div class="hero-actions">
-      <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
+      <a class="button button-light" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Request an appointment <span aria-hidden="true">↗</span></a>
       <a class="page-cta-link" href="{% url 'contact' %}">Have a question? Contact us</a>
     </div>
     {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/press-on-nails-pexels-8476207.jpeg" note="Make space for the colors, shape and details that feel like you." %}
   </section>
+  <script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
 {% endblock %}

@@ -28,6 +28,21 @@
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
+  <section class="interior-feature interior-feature--contact" aria-labelledby="contact-pin-title">
+    <figure class="interior-feature-photo">
+      <img
+        src="{% static 'veenails/images/pin-12-contact.jpg' %}"
+        alt="Warm brown nail polish flowing from a brush onto a nail"
+        loading="lazy"
+        decoding="async">
+    </figure>
+    <div class="interior-feature-copy">
+      <p class="eyebrow">A LITTLE POLISH, A LOT OF CARE</p>
+      <h2 id="contact-pin-title">Every detail starts<br><em>with care.</em></h2>
+      <p>A close-up look at the colors and craft that make every set feel special.</p>
+    </div>
+  </section>
+
   <!-- Contact details and socials -->
   <section class="contact-page-layout">
     <div class="contact-page-details">
@@ -42,9 +57,9 @@
             <span><small>CALL THE STUDIO</small><strong>{{ business.phone }}</strong></span>
           </a>
         {% else %}
-          <a class="contact-info-card" href="tel:08068548832">
+          <a class="contact-info-card" href="tel:+2348068548832">
             <span class="contact-info-icon" aria-hidden="true">↗</span>
-            <span><small>CALL THE STUDIO</small><strong>0806 854 8832</strong></span>
+            <span><small>CALL THE STUDIO</small><strong>+234 806 854 8832</strong></span>
           </a>
         {% endif %}
         {% if business.email %}
@@ -58,6 +73,11 @@
             <span class="contact-info-icon" aria-hidden="true">⌖</span>
             <span><small>VISIT THE STUDIO</small><strong>{{ business.address }}</strong></span>
           </div>
+        {% else %}
+          <div class="contact-info-card">
+            <span class="contact-info-icon" aria-hidden="true">⌖</span>
+            <span><small>VISIT THE STUDIO</small><strong>Opposite old Auditorium, Pillar 18A, Redemption City, Lagos/Ibadan Expressway.</strong></span>
+          </div>
         {% endif %}
         {% if business.opening_hours %}
           <div class="contact-info-card">
@@ -70,11 +90,11 @@
       <div class="social-panel">
         <p class="eyebrow">FOLLOW THE DO’VEE MOOD</p>
         <div class="social-links">
-          <a href="{{ business.tiktok_url|default:'https://www.tiktok.com/@do_veenails' }}" target="_blank" rel="noopener noreferrer">
-            <span>TikTok</span><strong>@do_veenails</strong><span aria-hidden="true">↗</span>
+          <a href="{{ business.tiktok_url|default:'https://www.tiktok.com/@do%27veenails' }}" target="_blank" rel="noopener noreferrer">
+            <span>TikTok</span><strong>@do'veenails</strong><span aria-hidden="true">↗</span>
           </a>
-          <a href="{{ business.instagram_url|default:'https://www.instagram.com/do_veenails/' }}" target="_blank" rel="noopener noreferrer">
-            <span>Instagram</span><strong>@do_veenails</strong><span aria-hidden="true">↗</span>
+          <a href="{{ business.instagram_url|default:'https://www.instagram.com/official_doveenails_/' }}" target="_blank" rel="noopener noreferrer">
+            <span>Instagram</span><strong>@official_doveenails_</strong><span aria-hidden="true">↗</span>
           </a>
           
           {% if business.facebook_url %}
@@ -83,7 +103,7 @@
             </a>
           {% endif %}
           <a href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">
-            <span>WhatsApp</span><strong>0806 854 8832</strong><span aria-hidden="true">↗</span>
+            <span>WhatsApp</span><strong>+234 806 854 8832</strong><span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
@@ -95,7 +115,7 @@
     <div class="contact-page-form" id="send-message">
       <p class="eyebrow">A NOTE TO THE STUDIO</p>
       <h2>Tell us what’s<br><em>on your mind.</em></h2>
-      <form class="contact-form" method="post" action="{% url 'contact' %}#send-message">
+      <form class="contact-form" method="post" action="{% url 'contact' %}#send-message" data-whatsapp-form data-whatsapp-url="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" data-whatsapp-intro="Hello DO’VEE, I have a message for you.">
         {% csrf_token %}
         {% if contact_form.non_field_errors %}
           <div class="form-errors">{{ contact_form.non_field_errors }}</div>
@@ -117,7 +137,7 @@
   <section class="contact-booking-prompt">
     <p class="eyebrow">READY FOR YOUR NEXT SET?</p>
     <h2>Let’s get you<br><em>booked in.</em></h2>
-    <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
+    <a class="button button-light" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Request an appointment <span aria-hidden="true">↗</span></a>
     {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/nail-extensions-pexels-16363473.jpeg" note="Every beautiful appointment starts with a good conversation." %}
   </section>
 {% endblock %}

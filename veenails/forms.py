@@ -10,6 +10,8 @@ class AppointmentForm(forms.ModelForm):
         fields = [
             "service",
             "customer_name",
+            "location",
+            "address",
             "email",
             "phone",
             "preferred_date",
@@ -17,6 +19,14 @@ class AppointmentForm(forms.ModelForm):
             "message",
         ]
         widgets = {
+            "location": forms.Select(
+                attrs={"data-appointment-location": ""}
+            ),
+            "address": forms.TextInput(
+                attrs={
+                    "placeholder": "Enter the address for home service"
+                }
+            ),
             "preferred_date": forms.DateInput(attrs={"type": "date"}),
             "preferred_time": forms.TimeInput(attrs={"type": "time"}),
             "message": forms.Textarea(attrs={"rows": 3}),
@@ -28,7 +38,24 @@ class AppointmentForm(forms.ModelForm):
             is_active=True, category__is_active=True
         ).select_related("category")
         self.fields["preferred_date"].widget.attrs["min"] = timezone.localdate().isoformat()
-        self.fields["service"].empty_label = "Choose your treatment"
+        self.fields["service"].empty_label = None
+
+    def clean(self):
+        cleaned_data = super().clean()
+        address = cleaned_data.get("address", "").strip()
+        is_home_service = (
+            cleaned_data.get("location") == Appointment.Location.HOME
+        )
+        if is_home_service and not address:
+            self.add_error(
+                "address",
+                "Please enter the address for your home service appointment.",
+            )
+        elif is_home_service:
+            cleaned_data["address"] = address
+        else:
+            cleaned_data["address"] = ""
+        return cleaned_data
 
     def clean_preferred_date(self):
         preferred_date = self.cleaned_data["preferred_date"]
