@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+  <div class="mb-4">
+    <p class="text-uppercase small text-dovee fw-semibold mb-1">Owner controls</p>
+    <h1 class="h2 mb-1">Invite a staff member</h1>
+    <p class="text-secondary mb-0">Create a one-time sign-up link for someone you trust.</p>
+  </div>
+  <section class="dashboard-card p-4 p-md-5" style="max-width: 46rem">
+    {% if invitation %}
+      <div class="alert alert-success">
+        Invitation created for <strong>{{ invitation.email }}</strong>. Copy the link below and send it directly to them. It expires in 48 hours.
+      </div>
+      <label class="form-label" for="staff-invitation-link">One-time sign-up link</label>
+      <input class="form-control" id="staff-invitation-link" type="url" value="{{ invitation.url }}" readonly onclick="this.select()">
+      <p class="form-text mt-2">This link grants staff access once it is used. Share it privately.</p>
+    {% endif %}
+    <form method="post" class="mt-4">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.email.id_for_label }}">Email address to invite</label>
+        {{ form.email }}
+        {% if form.email.help_text %}<div class="form-text">{{ form.email.help_text }}</div>{% endif %}
+        {% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      <button class="btn btn-dovee" type="submit">Create invitation link</button>
+    </form>
+  </section>
+{% endblock %}

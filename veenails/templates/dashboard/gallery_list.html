@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><p class="text-uppercase small text-dovee fw-semibold mb-1">Portfolio</p><h1 class="h2 mb-0">{{ page_title }}</h1></div>
+    <a class="btn btn-dovee" href="{% url 'dashboard-gallery-create' %}">Add gallery item</a>
+  </div>
+  <section class="dashboard-card p-3 p-md-4">
+    <form class="row g-2 mb-3" method="get">
+      <div class="col-sm"><label class="visually-hidden" for="gallery-search">Search gallery</label><input class="form-control" id="gallery-search" type="search" name="q" value="{{ search_query }}" placeholder="Search by title"></div>
+      <div class="col-sm-auto"><button class="btn btn-outline-secondary" type="submit">Search</button></div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Title</th><th>Category</th><th>Alt text</th><th>Order</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for item in object_list %}
+            <tr>
+              <td class="fw-semibold">{{ item.title }}</td><td>{{ item.get_category_display }}</td><td>{{ item.alt_text|default:"—" }}</td><td>{{ item.display_order }}</td>
+              <td>{% if item.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard-gallery-update' item.pk %}">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard-gallery-delete' item.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="text-center text-muted py-4" colspan="6">No gallery items found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "dashboard/_pagination.html" %}
+  </section>
+{% endblock %}

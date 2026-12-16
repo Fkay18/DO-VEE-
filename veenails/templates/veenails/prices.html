@@ -16,7 +16,7 @@
         {{ business.currency_symbol|default:"₦" }}. We’ll confirm your final quote
         before your appointment.
       </p>
-      <a class="button button-dark" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">
+      <a class="button button-dark" href="{% url 'home' %}#book">
         Book a visit <span aria-hidden="true">↗</span>
       </a>
     </div>
@@ -108,7 +108,7 @@
     <p class="eyebrow">YOUR NEXT FAVORITE SERVICE</p>
     <h2>Good nails start with<br><em>a little care.</em></h2>
     <div class="hero-actions">
-      <a class="button button-light" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Request an appointment <span aria-hidden="true">↗</span></a>
+      <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
       <a class="page-cta-link" href="{% url 'contact' %}">Ask us about a service</a>
     </div>
     {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/basic-nail-care-pexels-6135675.jpeg" note="Choose the care that feels right; we will help with the rest." %}

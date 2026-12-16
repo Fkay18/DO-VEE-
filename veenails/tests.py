@@ -1,15 +1,27 @@
+import hashlib
 from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Appointment, Category, ContactMessage, Gallery, Service
+from .forms import BusinessSettingsForm, ServiceForm
+from .models import (
+    Appointment,
+    BusinessSettings,
+    Category,
+    ContactMessage,
+    Gallery,
+    Service,
+    StaffInvitation,
+)
 
 
 class BrandedPageTests(TestCase):
@@ -28,6 +40,10 @@ class BrandedPageTests(TestCase):
         )
         for label in ("Nail care", "Our story", "Our work", "Price guide", "Contact"):
             self.assertContains(response, label)
+        self.assertNotContains(
+            response,
+            "Staff sign in",
+        )
 
     def test_homepage_links_to_all_pages_and_shows_shared_credit(self):
         response = self.client.get(reverse("home"))
@@ -73,7 +89,7 @@ class BrandedPageTests(TestCase):
         self.assertContains(contact_response, "tel:+2348068548832")
         self.assertContains(contact_response, "+234 806 854 8832")
 
-    def test_booking_and_contact_forms_route_to_whatsapp(self):
+    def test_booking_forms_route_to_whatsapp_and_ctas_to_booking_section(self):
         home_response = self.client.get(reverse("home"))
         contact_response = self.client.get(reverse("contact"))
         whatsapp_url = "https://wa.me/2348068548832"
@@ -99,7 +115,18 @@ class BrandedPageTests(TestCase):
                 response = self.client.get(reverse(page_name))
                 self.assertContains(
                     response,
-                    f'href="{whatsapp_url}" target="_blank"',
+                    f'href="{reverse("home")}#book">Request an appointment',
+                )
+        for page_name, cta_label in (
+            ("about", "Come meet us"),
+            ("prices", "Book a visit"),
+            ("gallery", "Create your own"),
+        ):
+            with self.subTest(page=page_name, cta=cta_label):
+                response = self.client.get(reverse(page_name))
+                self.assertContains(
+                    response,
+                    f'href="{reverse("home")}#book">{cta_label}',
                 )
 
     def test_homepage_shows_five_sourced_service_group_cards(self):
@@ -221,6 +248,16 @@ class BrandedPageTests(TestCase):
         self.assertNotContains(response, "$0.00")
         self.assertNotContains(response, "60 min")
         self.assertNotContains(response, "Choose your treatment")
+        self.assertNotContains(response, '<label for="id_service">')
+        self.assertContains(
+            response,
+            'aria-label="Choose your nail care or treatment"',
+        )
+        self.assertRegex(
+            str(response.context["appointment_form"]["service"]),
+            r'<option(?=[^>]*value="")(?=[^>]*disabled)(?=[^>]*hidden)[^>]*>'
+            r"Choose your nail care or treatment</option>",
+        )
         self.assertEqual(
             list(
                 response.context["appointment_form"]
@@ -691,3 +728,389 @@ class BrandedPageTests(TestCase):
                 name="Ari Client", subject="Appointment question"
             ).exists()
         )
+
+
+class DashboardTests(TestCase):
+    def setUp(self):
+        self.staff_user = get_user_model().objects.create_user(
+            username="dashboard-staff",
+            password="test-password",
+            is_staff=True,
+        )
+        self.category = Category.objects.create(
+            name="Dashboard Test Category",
+            is_active=True,
+        )
+        self.service = Service.objects.create(
+            category=self.category,
+            name="Dashboard Test Service",
+            price="5000.00",
+        )
+
+    def test_dashboard_requires_login_and_staff_status(self):
+        dashboard_url = reverse("dashboard-category-list")
+        response = self.client.get(dashboard_url)
+
+        self.assertRedirects(
+            response,
+            f"{reverse('dashboard-login')}?next={dashboard_url}",
+        )
+
+        regular_user = get_user_model().objects.create_user(
+            username="dashboard-customer",
+            password="test-password",
+        )
+        self.client.force_login(regular_user)
+        self.assertEqual(self.client.get(dashboard_url).status_code, 403)
+        settings_response = self.client.get(reverse("dashboard-settings"))
+        self.assertRedirects(
+            settings_response,
+            f"{reverse('dashboard-login')}?next={reverse('dashboard-settings')}",
+            fetch_redirect_response=False,
+        )
+
+    def test_dashboard_nav_link_is_visible_only_to_staff(self):
+        public_response = self.client.get(reverse("home"))
+        self.assertNotContains(
+            public_response,
+            f'href="{reverse("dashboard-category-list")}">Dashboard',
+        )
+        self.assertNotContains(public_response, "Staff sign in")
+
+        regular_user = get_user_model().objects.create_user(
+            username="navbar-customer",
+            password="test-password",
+        )
+        self.client.force_login(regular_user)
+        customer_response = self.client.get(reverse("home"))
+        self.assertNotContains(
+            customer_response,
+            f'href="{reverse("dashboard-category-list")}">Dashboard',
+        )
+
+        self.client.force_login(self.staff_user)
+        staff_response = self.client.get(reverse("home"))
+        self.assertContains(
+            staff_response,
+            f'href="{reverse("dashboard-category-list")}">Dashboard',
+        )
+        self.assertNotContains(
+            staff_response,
+            f'href="{reverse("dashboard-login")}">Staff sign in',
+        )
+
+    def test_staff_can_open_all_dashboard_lists_and_create_category(self):
+        self.client.force_login(self.staff_user)
+        list_routes = (
+            ("dashboard-category-list", "dashboard/category_list.html"),
+            ("dashboard-service-list", "dashboard/service_list.html"),
+            ("dashboard-appointment-list", "dashboard/appointment_list.html"),
+            ("dashboard-gallery-list", "dashboard/gallery_list.html"),
+            ("dashboard-review-list", "dashboard/review_list.html"),
+            (
+                "dashboard-contactmessage-list",
+                "dashboard/contactmessage_list.html",
+            ),
+        )
+        for route_name, template_name in list_routes:
+            with self.subTest(route=route_name):
+                response = self.client.get(reverse(route_name))
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(response, template_name)
+
+        for route_name in (
+            "dashboard-category-create",
+            "dashboard-service-create",
+            "dashboard-appointment-create",
+            "dashboard-gallery-create",
+            "dashboard-review-create",
+            "dashboard-contactmessage-create",
+        ):
+            with self.subTest(create_route=route_name):
+                self.assertEqual(
+                    self.client.get(reverse(route_name)).status_code,
+                    200,
+                )
+
+        response = self.client.post(
+            reverse("dashboard-category-create"),
+            {
+                "name": "Dashboard Created Category",
+                "description": "Managed by staff.",
+                "display_order": 3,
+                "is_active": "on",
+            },
+        )
+        self.assertRedirects(response, reverse("dashboard-category-list"))
+        self.assertTrue(
+            Category.objects.filter(name="Dashboard Created Category").exists()
+        )
+
+    def test_dashboard_appointment_edit_can_change_status(self):
+        self.client.force_login(self.staff_user)
+        appointment = Appointment.objects.create(
+            service=self.service,
+            customer_name="Dashboard Client",
+            email="client@example.com",
+            phone="+2348000000000",
+            preferred_date=timezone.localdate() + timedelta(days=2),
+            preferred_time="10:00",
+        )
+        response = self.client.post(
+            reverse("dashboard-appointment-update", args=[appointment.pk]),
+            {
+                "service": self.service.pk,
+                "location": Appointment.Location.STUDIO,
+                "address": "",
+                "customer_name": appointment.customer_name,
+                "email": appointment.email,
+                "phone": appointment.phone,
+                "preferred_date": appointment.preferred_date.isoformat(),
+                "preferred_time": "10:00",
+                "message": "",
+                "status": Appointment.Status.CONFIRMED,
+            },
+        )
+
+        self.assertRedirects(response, reverse("dashboard-appointment-list"))
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.status, Appointment.Status.CONFIRMED)
+
+    def test_dashboard_gallery_form_accepts_an_uploaded_image(self):
+        self.client.force_login(self.staff_user)
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse("dashboard-gallery-create"),
+                    {
+                        "title": "Dashboard gallery upload",
+                        "image": SimpleUploadedFile(
+                            "dashboard-gallery.jpg",
+                            b"test image data",
+                            content_type="image/jpeg",
+                        ),
+                        "image_url": "",
+                        "category": Gallery.DesignCategory.BASIC_CARE,
+                        "alt_text": "A test gallery upload",
+                        "display_order": 0,
+                        "is_active": "on",
+                    },
+                )
+
+                self.assertRedirects(
+                    response,
+                    reverse("dashboard-gallery-list"),
+                )
+                gallery_item = Gallery.objects.get(
+                    title="Dashboard gallery upload"
+                )
+                self.assertTrue(
+                    Path(media_root, gallery_item.image.name).is_file()
+                )
+
+    def test_dashboard_category_form_accepts_an_uploaded_image(self):
+        self.client.force_login(self.staff_user)
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse("dashboard-category-create"),
+                    {
+                        "name": "Dashboard Category Upload",
+                        "description": "",
+                        "image": SimpleUploadedFile(
+                            "dashboard-category.png",
+                            b"test image data",
+                            content_type="image/png",
+                        ),
+                        "display_order": 0,
+                        "is_active": "on",
+                    },
+                )
+
+                self.assertRedirects(
+                    response,
+                    reverse("dashboard-category-list"),
+                )
+                category = Category.objects.get(
+                    name="Dashboard Category Upload"
+                )
+                self.assertTrue(
+                    Path(media_root, category.image.name).is_file()
+                )
+
+    def test_dashboard_search_and_pagination(self):
+        self.client.force_login(self.staff_user)
+        category_list = reverse("dashboard-category-list")
+        search_response = self.client.get(
+            category_list,
+            {"q": "Dashboard Test Category"},
+        )
+        self.assertEqual(
+            list(search_response.context["object_list"]),
+            [self.category],
+        )
+
+        Category.objects.bulk_create(
+            [
+                Category(
+                    name=f"Dashboard Page Category {index}",
+                    display_order=index,
+                )
+                for index in range(22)
+            ]
+        )
+        page_response = self.client.get(category_list)
+        self.assertTrue(page_response.context["is_paginated"])
+        self.assertEqual(len(page_response.context["object_list"]), 20)
+
+    def test_dashboard_can_delete_an_unreferenced_category(self):
+        self.client.force_login(self.staff_user)
+        category = Category.objects.create(name="Dashboard Delete Category")
+
+        response = self.client.post(
+            reverse("dashboard-category-delete", args=[category.pk])
+        )
+
+        self.assertRedirects(response, reverse("dashboard-category-list"))
+        self.assertFalse(Category.objects.filter(pk=category.pk).exists())
+
+    def test_owner_can_issue_and_redeem_a_one_time_staff_invitation(self):
+        invitation_url = reverse("dashboard-staff-invite")
+        self.client.force_login(self.staff_user)
+        self.assertEqual(self.client.get(invitation_url).status_code, 403)
+
+        owner = get_user_model().objects.create_superuser(
+            username="dashboard-owner",
+            email="owner@example.com",
+            password="test-password",
+        )
+        self.client.force_login(owner)
+        response = self.client.post(
+            invitation_url,
+            {"email": "new-staff@example.com"},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        invitation_link = response.context["invitation"]["url"]
+        invitation_token = urlsplit(invitation_link).path.split("/")[-2]
+        invitation = StaffInvitation.objects.get(email="new-staff@example.com")
+        self.assertEqual(
+            invitation.token_hash,
+            hashlib.sha256(invitation_token.encode("utf-8")).hexdigest(),
+        )
+        self.assertContains(response, invitation_link)
+
+        signup_url = reverse(
+            "dashboard-staff-signup",
+            kwargs={"token": invitation_token},
+        )
+        self.client.logout()
+        signup_response = self.client.post(
+            signup_url,
+            {
+                "username": "invited-staff",
+                "password1": "StrongNailPassphrase2026!",
+                "password2": "StrongNailPassphrase2026!",
+            },
+        )
+
+        self.assertRedirects(
+            signup_response,
+            reverse("dashboard-login"),
+            fetch_redirect_response=False,
+        )
+        invited_user = get_user_model().objects.get(username="invited-staff")
+        self.assertEqual(invited_user.email, "new-staff@example.com")
+        self.assertTrue(invited_user.is_staff)
+        invitation.refresh_from_db()
+        self.assertIsNotNone(invitation.used_at)
+        self.assertEqual(self.client.get(signup_url).status_code, 404)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
+    def test_password_reset_emails_are_sent_only_to_staff_accounts(self):
+        staff_user = get_user_model().objects.get(
+            username="dashboard-staff"
+        )
+        staff_user.email = "dashboard-staff@example.com"
+        staff_user.save(update_fields=["email"])
+        regular_user = get_user_model().objects.create_user(
+            username="regular-reset-user",
+            email="regular@example.com",
+            password="test-password",
+        )
+        self.client.logout()
+
+        reset_url = reverse("dashboard-password-reset")
+        response = self.client.post(
+            reset_url,
+            {"email": staff_user.email},
+        )
+        self.assertRedirects(
+            response,
+            reverse("dashboard-password-reset-done"),
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        reset_link = next(
+            line
+            for line in mail.outbox[0].body.splitlines()
+            if line.startswith("http://")
+        )
+        reset_path = urlsplit(reset_link).path
+        confirm_response = self.client.get(reset_path, follow=True)
+        self.assertEqual(confirm_response.status_code, 200)
+        self.assertContains(confirm_response, "Choose a new password")
+        set_password_path = urlsplit(
+            confirm_response.redirect_chain[-1][0]
+        ).path
+        password_response = self.client.post(
+            set_password_path,
+            {
+                "new_password1": "AnotherStrongNailPassphrase2026!",
+                "new_password2": "AnotherStrongNailPassphrase2026!",
+            },
+        )
+        self.assertRedirects(
+            password_response,
+            reverse("dashboard-password-reset-complete"),
+        )
+        staff_user.refresh_from_db()
+        self.assertTrue(
+            staff_user.check_password("AnotherStrongNailPassphrase2026!")
+        )
+
+        mail.outbox.clear()
+        self.client.post(reset_url, {"email": regular_user.email})
+        self.assertEqual(mail.outbox, [])
+
+    def test_settings_page_creates_and_updates_the_first_settings_record(self):
+        self.client.force_login(self.staff_user)
+        settings_url = reverse("dashboard-settings")
+        self.assertEqual(self.client.get(settings_url).status_code, 200)
+        business_settings = BusinessSettings.objects.get()
+        self.assertEqual(BusinessSettings.objects.count(), 1)
+
+        form = BusinessSettingsForm(instance=business_settings)
+        data = {
+            field_name: getattr(business_settings, field_name) or ""
+            for field_name in form.fields
+        }
+        data["business_name"] = "DO’VEE Dashboard"
+        response = self.client.post(settings_url, data)
+
+        self.assertRedirects(response, settings_url)
+        business_settings.refresh_from_db()
+        self.assertEqual(business_settings.business_name, "DO’VEE Dashboard")
+        self.assertEqual(BusinessSettings.objects.count(), 1)
+
+    def test_service_form_only_offers_active_categories(self):
+        inactive_category = Category.objects.create(
+            name="Dashboard Inactive Category",
+            is_active=False,
+        )
+        form = ServiceForm()
+
+        self.assertIn(self.category, form.fields["category"].queryset)
+        self.assertNotIn(inactive_category, form.fields["category"].queryset)

@@ -229,7 +229,7 @@
 
         {% for field in appointment_form %}
           <div class="form-field{% if field.errors %} has-error{% endif %}{% if field.name == 'address' %} home-address-field{% endif %}"{% if field.name == "address" %} data-home-address-field{% endif %}>
-            {{ field.label_tag }}
+            {% if field.name != "service" %}{{ field.label_tag }}{% endif %}
             {{ field }}
 
             {% if field.name == "location" %}

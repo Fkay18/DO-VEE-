@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title|default:"Dashboard" }} | DO’VEE{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --dovee-ink: #15151b;
+      --dovee-muted: #686977;
+      --dovee-brand: #171fc5;
+      --dovee-brand-deep: #20236f;
+      --dovee-brand-mid: #3039df;
+      --dovee-brand-light: #dfe3ff;
+      --dovee-paper: #ffffff;
+      --dovee-paper-dark: #f1f3ff;
+      --dovee-line: #dfe1ef;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 92% 3%, rgb(115 123 224 / 12%), transparent 26rem),
+        linear-gradient(135deg, #eceeff 0%, #fbfbff 54%, #f5f6ff 100%);
+      color: var(--dovee-ink);
+    }
+    .dashboard-shell { min-height: 100vh; }
+    .dashboard-sidebar {
+      background: linear-gradient(160deg, #e8ebff 0%, var(--dovee-brand-light) 55%, #f1f3ff 100%);
+      border-right: 1px solid #d5daf8;
+      color: var(--dovee-ink);
+    }
+    .dashboard-sidebar > a { padding: .85rem 1rem; border: 1px solid #d5daf8; border-radius: 1rem; background: rgb(255 255 255 / 62%); }
+    .brand-mark { color: var(--dovee-brand); font-family: Georgia, serif; font-size: 1.7rem; letter-spacing: .14em; }
+    .brand-subtitle { color: var(--dovee-muted); font-size: .65rem; letter-spacing: .18em; }
+    .dashboard-nav .nav-link { border: 1px solid transparent; border-radius: .75rem; color: var(--dovee-ink); font-weight: 500; transition: background .2s ease, transform .2s ease; }
+    .dashboard-nav .nav-link:hover, .dashboard-nav .nav-link:focus { background: #fff; border-color: #dfe3ff; color: var(--dovee-brand); transform: translateX(3px); }
+    .dashboard-sidebar .border-top { border-color: #ccd2f5 !important; }
+    .dashboard-sidebar .text-dovee, .dashboard-sidebar .btn-link { color: var(--dovee-brand) !important; }
+    .dashboard-sidebar .text-dovee:hover, .dashboard-sidebar .btn-link:hover { color: var(--dovee-brand-deep) !important; }
+    .dashboard-main { min-width: 0; }
+    .dashboard-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, #fff 0%, #fff 72%, #f8f8ff 100%);
+      border: 1px solid var(--dovee-line);
+      border-radius: 1.1rem;
+      box-shadow: 0 .8rem 2.2rem rgb(32 35 111 / 8%);
+    }
+    .dashboard-card::before { position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--dovee-brand), #737be0, #c8cdfd); content: ""; }
+    .btn-dovee { background: linear-gradient(115deg, var(--dovee-brand), var(--dovee-brand-mid)); border: 0; box-shadow: 0 .35rem .8rem rgb(23 31 197 / 20%); color: #fff; }
+    .btn-dovee:hover, .btn-dovee:focus { background: linear-gradient(115deg, var(--dovee-brand-deep), var(--dovee-brand)); color: #fff; transform: translateY(-1px); }
+    .text-dovee { color: var(--dovee-brand) !important; }
+    .table { --bs-table-bg: transparent; }
+    .table > :not(caption) > * > * { vertical-align: middle; }
+    .table thead th { background: #f1f3ff; color: var(--dovee-brand-deep); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+    .table-hover > tbody > tr:hover > * { --bs-table-bg-state: #f6f7ff; }
+    .form-label { color: var(--dovee-brand-deep); font-weight: 600; }
+    .form-control:focus, .form-select:focus { border-color: #737be0; box-shadow: 0 0 0 .22rem rgb(23 31 197 / 12%); }
+    .required label::after { color: #b02a37; content: " *"; }
+    @media (min-width: 992px) {
+      .dashboard-sidebar { width: 250px; min-height: 100vh; }
+      .dashboard-main { width: calc(100% - 250px); }
+      .dashboard-sidebar { position: sticky; top: 0; height: 100vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-shell d-lg-flex">
+    <aside class="dashboard-sidebar p-3 p-lg-4">
+      <a class="d-inline-block text-decoration-none mb-4" href="{% url 'home' %}">
+        <span class="brand-mark d-block">DO’VEE</span>
+        <span class="brand-subtitle">NAIL STUDIO · DASHBOARD</span>
+      </a>
+      {% if user.is_authenticated and user.is_staff %}
+      <nav class="dashboard-nav nav flex-row flex-lg-column gap-1" aria-label="Dashboard sections">
+        <a class="nav-link" href="{% url 'dashboard-category-list' %}">Categories</a>
+        <a class="nav-link" href="{% url 'dashboard-service-list' %}">Services</a>
+        <a class="nav-link" href="{% url 'dashboard-appointment-list' %}">Appointments</a>
+        <a class="nav-link" href="{% url 'dashboard-gallery-list' %}">Gallery</a>
+        <a class="nav-link" href="{% url 'dashboard-review-list' %}">Reviews</a>
+        <a class="nav-link" href="{% url 'dashboard-contactmessage-list' %}">Contact messages</a>
+        <a class="nav-link" href="{% url 'dashboard-settings' %}">Business settings</a>
+        {% if user.is_superuser %}
+          <a class="nav-link" href="{% url 'dashboard-staff-invite' %}">Invite staff</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+      <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-3 align-items-center">
+        <a class="small text-dovee" href="{% url 'home' %}">View website</a>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'dashboard-logout' %}">
+            {% csrf_token %}
+            <button class="btn btn-link btn-sm p-0 text-muted" type="submit">Sign out</button>
+          </form>
+        {% endif %}
+      </div>
+    </aside>
+    <main class="dashboard-main p-3 p-md-4 p-xl-5">
+      {% if messages %}
+        <div class="mb-4" aria-live="polite">
+          {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="status">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

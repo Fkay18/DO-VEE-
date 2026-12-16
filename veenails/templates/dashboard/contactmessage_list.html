@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><p class="text-uppercase small text-dovee fw-semibold mb-1">Inbox</p><h1 class="h2 mb-0">{{ page_title }}</h1></div>
+    <a class="btn btn-dovee" href="{% url 'dashboard-contactmessage-create' %}">Add contact message</a>
+  </div>
+  <section class="dashboard-card p-3 p-md-4">
+    <form class="row g-2 mb-3" method="get">
+      <div class="col-sm"><label class="visually-hidden" for="contactmessage-search">Search contact messages</label><input class="form-control" id="contactmessage-search" type="search" name="q" value="{{ search_query }}" placeholder="Search by name or subject"></div>
+      <div class="col-sm-auto"><button class="btn btn-outline-secondary" type="submit">Search</button></div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Received</th><th>Read</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for item in object_list %}
+            <tr>
+              <td class="fw-semibold">{{ item.name }}<small class="d-block text-muted">{{ item.email }}</small></td><td>{{ item.subject|default:"—" }}</td><td>{{ item.message|truncatechars:90 }}</td><td>{{ item.created_at|date:"M j, Y" }}</td>
+              <td>{% if item.is_read %}<span class="badge text-bg-secondary">Read</span>{% else %}<span class="badge text-bg-warning">Unread</span>{% endif %}</td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard-contactmessage-update' item.pk %}">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard-contactmessage-delete' item.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="text-center text-muted py-4" colspan="6">No contact messages found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "dashboard/_pagination.html" %}
+  </section>
+{% endblock %}

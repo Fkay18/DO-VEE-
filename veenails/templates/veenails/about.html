@@ -11,7 +11,7 @@
       <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE ABOUT US</p>
       <h1>Beauty, made<br><em>uniquely you.</em></h1>
       <p>{{ business.tagline|default:"Building the uniqueness in beauty." }}</p>
-      <a class="button button-dark" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Come meet us <span aria-hidden="true">↗</span></a>
+      <a class="button button-dark" href="{% url 'home' %}#book">Come meet us <span aria-hidden="true">↗</span></a>
     </div>
     <figure class="page-hero-visual">
       <img
@@ -103,7 +103,7 @@
     <p class="eyebrow">YOUR NEXT FAVORITE SET STARTS HERE</p>
     <h2>Ready for a little<br><em>DO’VEE moment?</em></h2>
     <div class="hero-actions">
-      <a class="button button-light" href="{{ business.whatsapp_url|default:'https://wa.me/2348068548832' }}" target="_blank" rel="noopener noreferrer">Request an appointment <span aria-hidden="true">↗</span></a>
+      <a class="button button-light" href="{% url 'home' %}#book">Request an appointment <span aria-hidden="true">↗</span></a>
       <a class="page-cta-link" href="{% url 'contact' %}">Have a question? Contact us</a>
     </div>
     {% include "veenails/partials/beauty_note.html" with note_class="beauty-note--cta" photo="veenails/images/services/press-on-nails-pexels-8476207.jpeg" note="Make space for the colors, shape and details that feel like you." %}
