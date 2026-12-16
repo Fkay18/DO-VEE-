@@ -11,6 +11,7 @@ from .models import (
 )
 
 
+# Django admin registrations for business models
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ("name", "image", "display_order", "is_active")

@@ -1,11 +1,10 @@
 {% extends "veenails/base.html" %}
 {% load humanize %}
-{% load static %}
-
 {% block title %}Price List | {{ business.business_name|default:"DO’VEE" }}{% endblock %}
 {% block meta_description %}Explore nail care and enhancement prices at {{ business.business_name|default:"DO’VEE" }}.{% endblock %}
 
 {% block content %}
+  <!-- Price guide introduction -->
   <section class="page-hero prices-hero">
     <div class="page-hero-copy">
       <p class="eyebrow"><span aria-hidden="true"></span> THOUGHTFUL CARE, CLEAR PRICING</p>
@@ -35,6 +34,7 @@
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
+  <!-- Nail-care inspiration feature -->
   <section class="interior-feature interior-feature--prices" aria-labelledby="prices-video-title">
     {% include "veenails/partials/pinterest_video.html" with pin_id="1009650810225165697" video_class="interior-feature-video" video_description="Watch a DO’VEE nail-art video on Pinterest" %}
     <div class="interior-feature-copy">
@@ -44,6 +44,7 @@
     </div>
   </section>
 
+  <!-- Service categories and prices -->
   <section class="price-list-section">
     {% if price_categories %}
       <nav class="price-category-nav" aria-label="Jump to a price category">
@@ -104,6 +105,7 @@
     {% endif %}
   </section>
 
+  <!-- Appointment call to action -->
   <section class="page-cta prices-cta">
     <p class="eyebrow">YOUR NEXT FAVORITE SERVICE</p>
     <h2>Good nails start with<br><em>a little care.</em></h2>

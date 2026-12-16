@@ -823,8 +823,7 @@ h2 em {
 }
 
 .section-heading h2,
-.booking-content h2,
-.contact-details h2 {
+.booking-content h2 {
   margin: 0;
   font-size: clamp(48px, 5.3vw, 70px);
   line-height: 1.03;
@@ -1466,69 +1465,8 @@ h2 em {
 }
 
 /* =========================================================
-   10. Contact details and contact form
+   10. Shared contact form fields
    ========================================================= */
-.contact-section {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9%;
-  padding: 100px 12%;
-  background:
-    radial-gradient(ellipse at 12% 105%, rgba(130, 139, 255, 0.26), transparent 48%),
-    var(--color-brand);
-  background-size: 150% 150%;
-  animation: contact-wash 20s ease-in-out infinite alternate;
-  color: white;
-}
-
-.contact-section .eyebrow {
-  color: #dfe3ff;
-}
-
-.contact-details h2 em {
-  color: #dfe3ff;
-}
-
-.contact-intro {
-  max-width: 350px;
-  margin: 18px 0 31px;
-  color: #f0f1ff;
-  font-size: 16px;
-  line-height: 1.8;
-}
-
-.contact-item {
-  margin-top: 18px;
-}
-
-.contact-item > span {
-  color: #dfe3ff;
-  font-size: 14px;
-  letter-spacing: 0.15em;
-}
-
-.contact-item p {
-  margin: 6px 0 0;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.contact-item a {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-}
-
-.contact-form-panel {
-  padding: 27px;
-  background: rgba(10, 14, 80, 0.16);
-}
-
-.contact-form-panel h3 {
-  margin: 0 0 21px;
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 400;
-}
-
 .contact-form .form-field label {
   color: #eff0ff;
 }
@@ -1702,16 +1640,6 @@ h2 em {
   }
 }
 
-@keyframes contact-wash {
-  from {
-    background-position: 0% 50%;
-  }
-
-  to {
-    background-position: 100% 50%;
-  }
-}
-
 @keyframes stamp-float {
   0%,
   100% {
@@ -1812,12 +1740,6 @@ h2 em {
 
   .interior-feature-photo {
     width: min(100%, 260px);
-  }
-
-  .contact-section {
-    gap: 6%;
-    padding-right: 7%;
-    padding-left: 7%;
   }
 }
 
@@ -1956,8 +1878,7 @@ h2 em {
   }
 
   .section-heading h2,
-  .booking-content h2,
-  .contact-details h2 {
+  .booking-content h2 {
     font-size: 50px;
   }
 
@@ -2088,16 +2009,6 @@ h2 em {
     min-height: 0;
   }
 
-  .contact-section {
-    grid-template-columns: 1fr;
-    gap: 34px;
-    padding: 70px 7%;
-  }
-
-  .contact-form-panel {
-    padding: 22px 18px;
-  }
-
   .site-footer {
     grid-template-columns: 1fr auto;
     padding: 24px 7%;
@@ -2162,8 +2073,7 @@ h2 em {
 
   .hero-copy,
   .studio-intro,
-  .booking-section,
-  .contact-section {
+  .booking-section {
     animation: none;
   }
 
@@ -3565,12 +3475,6 @@ html[data-theme="dark"] .contact-booking-prompt {
   color: var(--color-ink);
 }
 
-html[data-theme="dark"] .contact-section {
-  background:
-    radial-gradient(ellipse at 12% 105%, rgba(130, 139, 255, 0.18), transparent 48%),
-    #252943;
-}
-
 html[data-theme="dark"] .button-light,
 html[data-theme="dark"] .hero .button-dark {
   border-color: rgba(220, 224, 255, 0.45);
@@ -3682,10 +3586,6 @@ html[data-theme="dark"] .contact-page-form .form-field textarea {
   background: #171a26;
   color: var(--color-ink);
   color-scheme: dark;
-}
-
-html[data-theme="dark"] .contact-form-panel {
-  background: rgba(10, 12, 30, 0.28);
 }
 
 html[data-theme="dark"] .beauty-note {

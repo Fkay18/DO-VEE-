@@ -4,11 +4,14 @@ from . import views
 
 
 urlpatterns = [
+    # Public website pages
     path("", views.home, name="home"),
     path("about/", views.about, name="about"),
     path("contact/", views.contact, name="contact"),
     path("gallery/", views.gallery, name="gallery"),
     path("prices/", views.prices, name="prices"),
+
+    # Staff authentication and account recovery
     path(
         "dashboard/login/",
         views.DashboardLoginView.as_view(),
@@ -49,11 +52,15 @@ urlpatterns = [
         views.StaffPasswordResetConfirmView.as_view(),
         name="dashboard-password-reset-confirm",
     ),
+
+    # Singleton business settings
     path(
         "dashboard/settings/",
         views.business_settings,
         name="dashboard-settings",
     ),
+
+    # Category and service CRUD
     path(
         "dashboard/categories/",
         views.CategoryListView.as_view(),
@@ -94,6 +101,8 @@ urlpatterns = [
         views.ServiceDeleteView.as_view(),
         name="dashboard-service-delete",
     ),
+
+    # Appointment CRUD
     path(
         "dashboard/appointments/",
         views.AppointmentListView.as_view(),
@@ -114,6 +123,8 @@ urlpatterns = [
         views.AppointmentDeleteView.as_view(),
         name="dashboard-appointment-delete",
     ),
+
+    # Gallery and review CRUD
     path(
         "dashboard/gallery/",
         views.GalleryListView.as_view(),
@@ -154,6 +165,8 @@ urlpatterns = [
         views.ReviewDeleteView.as_view(),
         name="dashboard-review-delete",
     ),
+
+    # Contact-message CRUD
     path(
         "dashboard/contact-messages/",
         views.ContactMessageListView.as_view(),

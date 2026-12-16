@@ -1,0 +1,16 @@
+{# Shared dashboard search field for paginated list pages. #}
+<form class="row g-2 mb-3" method="get" role="search">
+  <div class="col-sm">
+    <label class="visually-hidden" for="{{ search_id }}">{{ search_label }}</label>
+    <input
+      class="form-control"
+      id="{{ search_id }}"
+      type="search"
+      name="q"
+      value="{{ search_query }}"
+      placeholder="{{ search_placeholder }}">
+  </div>
+  <div class="col-sm-auto">
+    <button class="btn btn-outline-secondary" type="submit">Search</button>
+  </div>
+</form>

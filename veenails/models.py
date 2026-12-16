@@ -9,15 +9,17 @@ from django.db import models
 from django.utils.text import slugify
 
 
+# Service catalog
+NAIL_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
+
+
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
     image = models.FileField(
         upload_to="service-categories/",
         blank=True,
-        validators=[
-            FileExtensionValidator(["jpg", "jpeg", "png", "webp"])
-        ],
+        validators=[FileExtensionValidator(NAIL_IMAGE_EXTENSIONS)],
         help_text="Optional homepage card image. Upload a JPG, PNG, or WebP.",
     )
     display_order = models.PositiveIntegerField(default=0)
@@ -67,6 +69,7 @@ class Service(models.Model):
         return self.name
 
 
+# Appointment booking
 class Appointment(models.Model):
     class Location(models.TextChoices):
         HOME = "home", "Home service"
@@ -111,6 +114,7 @@ class Appointment(models.Model):
         return f"{self.customer_name} - {self.service.name} ({self.preferred_date})"
 
 
+# Gallery content and client feedback
 class Gallery(models.Model):
     class DesignCategory(models.TextChoices):
         BASIC_CARE = "basic_care", "Basic Nail Care"
@@ -123,9 +127,7 @@ class Gallery(models.Model):
     image = models.FileField(
         upload_to="gallery/",
         blank=True,
-        validators=[
-            FileExtensionValidator(["jpg", "jpeg", "png", "webp"])
-        ],
+        validators=[FileExtensionValidator(NAIL_IMAGE_EXTENSIONS)],
         help_text="Upload a JPG, PNG, or WebP image.",
     )
     image_url = models.URLField(
@@ -190,6 +192,7 @@ class ContactMessage(models.Model):
         return f"{self.name}: {self.subject or 'New message'}"
 
 
+# Studio configuration and staff access
 class BusinessSettings(models.Model):
     business_name = models.CharField(max_length=120, default="DO’VEE")
     tagline = models.CharField(

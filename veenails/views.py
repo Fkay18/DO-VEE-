@@ -80,6 +80,7 @@ DEFAULT_CATEGORY_CARD_IMAGES = {
 }
 
 
+# Shared public-page data
 def _business():
     return BusinessSettings.objects.first()
 
@@ -99,6 +100,7 @@ def _active_service_categories():
     )
     service_groups = []
     for category in categories:
+        category_anchor = slugify(category.name)
         services = list(category.services.all())
         featured_service = next(
             (
@@ -111,19 +113,18 @@ def _active_service_categories():
         service_groups.append(
             {
                 "category": category,
-                "anchor": slugify(category.name),
+                "anchor": category_anchor,
                 "services": services,
                 "service_image_url": (
                     featured_service.image_url if featured_service else ""
                 ),
-                **DEFAULT_CATEGORY_CARD_IMAGES.get(
-                    slugify(category.name), {}
-                ),
+                **DEFAULT_CATEGORY_CARD_IMAGES.get(category_anchor, {}),
             }
         )
     return service_groups
 
 
+# Public website pages and forms
 def home(request):
     appointment_form = AppointmentForm()
     selected_service_id = request.GET.get("service", "")
@@ -198,6 +199,7 @@ def contact(request):
     )
 
 
+# Dashboard authentication and staff provisioning
 class DashboardLoginView(LoginView):
     template_name = "dashboard/login.html"
     redirect_authenticated_user = True
@@ -249,6 +251,7 @@ class StaffInvitationCreateView(SuperuserRequiredMixin, FormView):
                 expires_at=expires_at,
             )
 
+        # Keep only the token digest in the database; reveal the link once.
         self.request.session["new_staff_invitation"] = {
             "email": email,
             "url": self.request.build_absolute_uri(
@@ -301,6 +304,7 @@ def staff_signup(request, token):
 
     if request.method == "POST":
         with transaction.atomic():
+            # Serialize redemption so one invitation cannot create two accounts.
             invitation = get_object_or_404(
                 StaffInvitation.objects.select_for_update(),
                 **invitation_filters,
@@ -332,6 +336,7 @@ def staff_signup(request, token):
     )
 
 
+# Shared dashboard CRUD view behavior
 class DashboardListView(StaffRequiredMixin, ListView):
     paginate_by = 20
     search_fields = ()
@@ -420,6 +425,7 @@ class DashboardDeleteView(StaffRequiredMixin, DeleteView):
         return context
 
 
+# Category and service management
 class CategoryListView(DashboardListView):
     model = Category
     template_name = "dashboard/category_list.html"
@@ -499,6 +505,7 @@ class ServiceDeleteView(DashboardDeleteView):
         return self.object.appointments.exists()
 
 
+# Appointment management
 class AppointmentListView(DashboardListView):
     model = Appointment
     template_name = "dashboard/appointment_list.html"
@@ -534,6 +541,7 @@ class AppointmentDeleteView(DashboardDeleteView):
     success_message = "Appointment deleted successfully."
 
 
+# Gallery and review management
 class GalleryListView(DashboardListView):
     model = Gallery
     template_name = "dashboard/gallery_list.html"
@@ -598,6 +606,7 @@ class ReviewDeleteView(DashboardDeleteView):
     success_message = "Review deleted successfully."
 
 
+# Contact-message management
 class ContactMessageListView(DashboardListView):
     model = ContactMessage
     template_name = "dashboard/contactmessage_list.html"
@@ -630,6 +639,7 @@ class ContactMessageDeleteView(DashboardDeleteView):
     success_message = "Contact message deleted successfully."
 
 
+# Singleton business settings
 @staff_member_required(login_url="dashboard-login")
 @require_http_methods(["GET", "POST"])
 def business_settings(request):

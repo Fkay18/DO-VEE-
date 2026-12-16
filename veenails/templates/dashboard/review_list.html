@@ -1,15 +1,13 @@
 {% extends "dashboard/base.html" %}
 
 {% block content %}
+  {# Customer reviews and approval status. #}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div><p class="text-uppercase small text-dovee fw-semibold mb-1">Client feedback</p><h1 class="h2 mb-0">{{ page_title }}</h1></div>
     <a class="btn btn-dovee" href="{% url 'dashboard-review-create' %}">Add review</a>
   </div>
   <section class="dashboard-card p-3 p-md-4">
-    <form class="row g-2 mb-3" method="get">
-      <div class="col-sm"><label class="visually-hidden" for="review-search">Search reviews</label><input class="form-control" id="review-search" type="search" name="q" value="{{ search_query }}" placeholder="Search by customer name"></div>
-      <div class="col-sm-auto"><button class="btn btn-outline-secondary" type="submit">Search</button></div>
-    </form>
+    {% include "dashboard/_search_form.html" with search_id="review-search" search_label="Search reviews" search_placeholder="Search by customer name" %}
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead><tr><th>Customer</th><th>Rating</th><th>Review</th><th>Approval</th><th class="text-end">Actions</th></tr></thead>

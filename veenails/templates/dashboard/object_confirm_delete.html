@@ -1,6 +1,7 @@
 {% extends "dashboard/base.html" %}
 
 {% block content %}
+  {# Confirm destructive changes before submitting the delete action. #}
   <div class="dashboard-card p-4 p-md-5 mx-auto" style="max-width: 42rem">
     <p class="text-uppercase small text-dovee fw-semibold mb-1">Confirm removal</p>
     <h1 class="h2 mb-3">{{ page_title }}</h1>

@@ -1,15 +1,13 @@
 {% extends "dashboard/base.html" %}
 
 {% block content %}
+  {# Service catalog with category, price, and availability. #}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div><p class="text-uppercase small text-dovee fw-semibold mb-1">Catalog</p><h1 class="h2 mb-0">{{ page_title }}</h1></div>
     <a class="btn btn-dovee" href="{% url 'dashboard-service-create' %}">Add service</a>
   </div>
   <section class="dashboard-card p-3 p-md-4">
-    <form class="row g-2 mb-3" method="get">
-      <div class="col-sm"><label class="visually-hidden" for="service-search">Search services</label><input class="form-control" id="service-search" type="search" name="q" value="{{ search_query }}" placeholder="Search by service name"></div>
-      <div class="col-sm-auto"><button class="btn btn-outline-secondary" type="submit">Search</button></div>
-    </form>
+    {% include "dashboard/_search_form.html" with search_id="service-search" search_label="Search services" search_placeholder="Search by service name" %}
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead><tr><th>Service</th><th>Category</th><th>Price</th><th>Duration</th><th>Status</th><th class="text-end">Actions</th></tr></thead>

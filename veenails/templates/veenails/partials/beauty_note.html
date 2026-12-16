@@ -1,4 +1,5 @@
 {% load static %}
+{# Reusable editorial note card used across public pages. #}
 <aside class="beauty-note {{ note_class }}">
   <img
     src="{% if photo|slice:':4' == 'http' %}{{ photo }}{% else %}{% static photo %}{% endif %}"

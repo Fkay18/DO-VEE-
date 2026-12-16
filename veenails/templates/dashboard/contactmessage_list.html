@@ -1,15 +1,13 @@
 {% extends "dashboard/base.html" %}
 
 {% block content %}
+  {# Client enquiries and read status. #}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div><p class="text-uppercase small text-dovee fw-semibold mb-1">Inbox</p><h1 class="h2 mb-0">{{ page_title }}</h1></div>
     <a class="btn btn-dovee" href="{% url 'dashboard-contactmessage-create' %}">Add contact message</a>
   </div>
   <section class="dashboard-card p-3 p-md-4">
-    <form class="row g-2 mb-3" method="get">
-      <div class="col-sm"><label class="visually-hidden" for="contactmessage-search">Search contact messages</label><input class="form-control" id="contactmessage-search" type="search" name="q" value="{{ search_query }}" placeholder="Search by name or subject"></div>
-      <div class="col-sm-auto"><button class="btn btn-outline-secondary" type="submit">Search</button></div>
-    </form>
+    {% include "dashboard/_search_form.html" with search_id="contactmessage-search" search_label="Search contact messages" search_placeholder="Search by name or subject" %}
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Received</th><th>Read</th><th class="text-end">Actions</th></tr></thead>

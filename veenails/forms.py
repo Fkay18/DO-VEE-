@@ -14,6 +14,7 @@ from .models import (
 )
 
 
+# Public booking form controls
 class ServiceSelect(forms.Select):
     def create_option(
         self, name, value, label, selected, index, subindex=None, attrs=None
@@ -28,10 +29,12 @@ class ServiceSelect(forms.Select):
             attrs=attrs,
         )
         if value == "":
+            # Keep the prompt visible without allowing it as a valid service.
             option["attrs"].update({"disabled": True, "hidden": True})
         return option
 
 
+# Public-facing forms
 class AppointmentForm(forms.ModelForm):
     class Meta:
         model = Appointment
@@ -68,8 +71,12 @@ class AppointmentForm(forms.ModelForm):
         self.fields["service"].queryset = Service.objects.filter(
             is_active=True, category__is_active=True
         ).select_related("category")
-        self.fields["service"].empty_label = "Choose your nail care or treatment"
-        self.fields["preferred_date"].widget.attrs["min"] = timezone.localdate().isoformat()
+        self.fields["service"].empty_label = (
+            "Choose your nail care or treatment"
+        )
+        self.fields["preferred_date"].widget.attrs["min"] = (
+            timezone.localdate().isoformat()
+        )
 
     def clean(self):
         cleaned_data = super().clean()
@@ -102,6 +109,7 @@ class ContactForm(forms.ModelForm):
         widgets = {"message": forms.Textarea(attrs={"rows": 4})}
 
 
+# Shared dashboard form styling and model forms
 class DashboardModelForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -132,6 +140,7 @@ class CategoryForm(DashboardModelForm):
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
         }
+
 
 class ServiceForm(DashboardModelForm):
     class Meta:
@@ -245,6 +254,7 @@ class BusinessSettingsForm(DashboardModelForm):
         }
 
 
+# Invitation-only staff signup and password recovery
 class StaffInvitationForm(forms.Form):
     email = forms.EmailField(
         help_text="The invitation link will only work for this email address."
@@ -278,7 +288,6 @@ class StaffSignupForm(UserCreationForm):
         self.invitation_email = invitation_email
         super().__init__(*args, **kwargs)
         self.fields["email"].initial = invitation_email
-        self.fields["email"].widget.attrs["class"] = "form-control"
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-control"
 

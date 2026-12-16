@@ -6,6 +6,7 @@
   <title>{% block title %}{{ page_title|default:"Dashboard" }} | DO’VEE{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
+    /* DO’VEE brand palette */
     :root {
       --dovee-ink: #15151b;
       --dovee-muted: #686977;
@@ -17,6 +18,8 @@
       --dovee-paper-dark: #f1f3ff;
       --dovee-line: #dfe1ef;
     }
+
+    /* Shared background and dashboard shell */
     body {
       background:
         radial-gradient(ellipse at 92% 3%, rgb(115 123 224 / 12%), transparent 26rem),
@@ -24,6 +27,8 @@
       color: var(--dovee-ink);
     }
     .dashboard-shell { min-height: 100vh; }
+
+    /* Branded sidebar and navigation */
     .dashboard-sidebar {
       background: linear-gradient(160deg, #e8ebff 0%, var(--dovee-brand-light) 55%, #f1f3ff 100%);
       border-right: 1px solid #d5daf8;
@@ -37,6 +42,8 @@
     .dashboard-sidebar .border-top { border-color: #ccd2f5 !important; }
     .dashboard-sidebar .text-dovee, .dashboard-sidebar .btn-link { color: var(--dovee-brand) !important; }
     .dashboard-sidebar .text-dovee:hover, .dashboard-sidebar .btn-link:hover { color: var(--dovee-brand-deep) !important; }
+
+    /* Content cards, controls, and tables */
     .dashboard-main { min-width: 0; }
     .dashboard-card {
       position: relative;
@@ -56,7 +63,7 @@
     .table-hover > tbody > tr:hover > * { --bs-table-bg-state: #f6f7ff; }
     .form-label { color: var(--dovee-brand-deep); font-weight: 600; }
     .form-control:focus, .form-select:focus { border-color: #737be0; box-shadow: 0 0 0 .22rem rgb(23 31 197 / 12%); }
-    .required label::after { color: #b02a37; content: " *"; }
+    /* Responsive sidebar and reduced-motion behavior */
     @media (min-width: 992px) {
       .dashboard-sidebar { width: 250px; min-height: 100vh; }
       .dashboard-main { width: calc(100% - 250px); }

@@ -1,4 +1,4 @@
-// Scroll reveal animations and staggered content
+// Shared preferences and page-wide state.
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
@@ -6,7 +6,7 @@ const prefersReducedMotion = window.matchMedia(
 const progressBar = document.querySelector(".scroll-progress");
 let scrollUpdateScheduled = false;
 
-// Keep the theme control available on every page and preserve the visitor's choice.
+// Theme preference and accessible control state.
 const themeToggle = document.querySelector("[data-theme-toggle]");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
@@ -38,6 +38,7 @@ if (themeToggle) {
 const navToggle = document.querySelector("[data-nav-toggle]");
 const siteNav = document.querySelector("#site-nav-menu");
 
+// Responsive navigation and keyboard dismissal.
 if (navToggle && siteNav) {
   const closeNavigation = () => {
     navToggle.setAttribute("aria-expanded", "false");
@@ -135,6 +136,7 @@ document.querySelectorAll("[data-whatsapp-form]").forEach((form) => {
   });
 });
 
+// Show the extra address field only for home-service appointments.
 document.querySelectorAll("[data-appointment-location]").forEach((locationField) => {
   if (!(locationField instanceof HTMLSelectElement)) {
     return;
@@ -194,6 +196,7 @@ updateScrollProgress();
 
 const heroCarousel = document.querySelector("[data-hero-carousel]");
 
+// Accessible homepage hero carousel with reduced-motion support.
 if (heroCarousel) {
   const heroSlides = Array.from(
     heroCarousel.querySelectorAll("[data-hero-slide]"),
@@ -368,8 +371,6 @@ if (!prefersReducedMotion && "IntersectionObserver" in window) {
       ".reviews-heading",
       ".review-card",
       ".reviews-empty",
-      ".contact-details",
-      ".contact-form-panel",
       ".contact-page-details",
       ".contact-page-form",
       ".contact-booking-prompt",

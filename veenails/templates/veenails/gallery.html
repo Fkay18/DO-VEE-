@@ -1,6 +1,4 @@
 {% extends "veenails/base.html" %}
-{% load static %}
-
 {% block title %}Our Work | {{ business.business_name|default:"DO’VEE" }}{% endblock %}
 {% block meta_description %}Explore nail designs and sets from {{ business.business_name|default:"DO’VEE" }}.{% endblock %}
 
@@ -28,6 +26,7 @@
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
+  <!-- Lookbook inspiration feature -->
   <section class="interior-feature interior-feature--gallery" aria-labelledby="gallery-video-title">
     {% include "veenails/partials/pinterest_video.html" with pin_id="1047931407052268466" video_class="interior-feature-video" video_description="Watch a DO’VEE nail-art video on Pinterest" %}
     <div class="interior-feature-copy">

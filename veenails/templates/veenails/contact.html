@@ -28,6 +28,7 @@
     <span class="page-hero-orbit" aria-hidden="true"></span>
   </section>
 
+  <!-- Studio inspiration feature -->
   <section class="interior-feature interior-feature--contact" aria-labelledby="contact-pin-title">
     <figure class="interior-feature-photo">
       <img
@@ -51,34 +52,20 @@
       <p class="contact-page-intro">The quickest way to reach us is on your favorite channel. We’ll be happy to help.</p>
 
       <div class="contact-info-list">
-        {% if business.phone %}
-          <a class="contact-info-card" href="tel:{{ business.phone }}">
-            <span class="contact-info-icon" aria-hidden="true">↗</span>
-            <span><small>CALL THE STUDIO</small><strong>{{ business.phone }}</strong></span>
-          </a>
-        {% else %}
-          <a class="contact-info-card" href="tel:+2348068548832">
-            <span class="contact-info-icon" aria-hidden="true">↗</span>
-            <span><small>CALL THE STUDIO</small><strong>+234 806 854 8832</strong></span>
-          </a>
-        {% endif %}
+        <a class="contact-info-card" href="tel:{{ business.phone|default:'+2348068548832' }}">
+          <span class="contact-info-icon" aria-hidden="true">↗</span>
+          <span><small>CALL THE STUDIO</small><strong>{{ business.phone|default:"+234 806 854 8832" }}</strong></span>
+        </a>
         {% if business.email %}
           <a class="contact-info-card" href="mailto:{{ business.email }}">
             <span class="contact-info-icon" aria-hidden="true">↗</span>
             <span><small>EMAIL US</small><strong>{{ business.email }}</strong></span>
           </a>
         {% endif %}
-        {% if business.address %}
-          <div class="contact-info-card">
-            <span class="contact-info-icon" aria-hidden="true">⌖</span>
-            <span><small>VISIT THE STUDIO</small><strong>{{ business.address }}</strong></span>
-          </div>
-        {% else %}
-          <div class="contact-info-card">
-            <span class="contact-info-icon" aria-hidden="true">⌖</span>
-            <span><small>VISIT THE STUDIO</small><strong>Opposite old Auditorium, Pillar 18A, Redemption City, Lagos/Ibadan Expressway.</strong></span>
-          </div>
-        {% endif %}
+        <div class="contact-info-card">
+          <span class="contact-info-icon" aria-hidden="true">⌖</span>
+          <span><small>VISIT THE STUDIO</small><strong>{{ business.address|default:"Opposite old Auditorium, Pillar 18A, Redemption City, Lagos/Ibadan Expressway." }}</strong></span>
+        </div>
         {% if business.opening_hours %}
           <div class="contact-info-card">
             <span class="contact-info-icon" aria-hidden="true">◷</span>

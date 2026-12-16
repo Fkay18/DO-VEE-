@@ -1,15 +1,13 @@
 {% extends "dashboard/base.html" %}
 
 {% block content %}
+  {# Gallery entries available for the public lookbook. #}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div><p class="text-uppercase small text-dovee fw-semibold mb-1">Portfolio</p><h1 class="h2 mb-0">{{ page_title }}</h1></div>
     <a class="btn btn-dovee" href="{% url 'dashboard-gallery-create' %}">Add gallery item</a>
   </div>
   <section class="dashboard-card p-3 p-md-4">
-    <form class="row g-2 mb-3" method="get">
-      <div class="col-sm"><label class="visually-hidden" for="gallery-search">Search gallery</label><input class="form-control" id="gallery-search" type="search" name="q" value="{{ search_query }}" placeholder="Search by title"></div>
-      <div class="col-sm-auto"><button class="btn btn-outline-secondary" type="submit">Search</button></div>
-    </form>
+    {% include "dashboard/_search_form.html" with search_id="gallery-search" search_label="Search gallery" search_placeholder="Search by title" %}
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead><tr><th>Title</th><th>Category</th><th>Alt text</th><th>Order</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
