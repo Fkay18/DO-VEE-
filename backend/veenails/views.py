@@ -5,14 +5,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.contrib.auth.views import (
-    LoginView,
-    LogoutView,
-    PasswordResetCompleteView,
-    PasswordResetConfirmView,
-    PasswordResetDoneView,
-    PasswordResetView,
-)
+from django.contrib.auth.views import (LoginView, LogoutView, PasswordResetCompleteView, PasswordResetConfirmView, PasswordResetDoneView, PasswordResetView,)
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Prefetch, Q
@@ -22,39 +15,14 @@ from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_http_methods
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    FormView,
-    ListView,
-    UpdateView,
-)
+from django.views.generic import (CreateView, DeleteView, FormView, ListView, UpdateView,)
 
-from .forms import (
-    AppointmentAdminForm,
-    AppointmentForm,
-    BusinessSettingsForm,
-    CategoryForm,
-    ContactForm,
-    ContactMessageAdminForm,
-    GalleryForm,
-    ReviewForm,
-    ServiceForm,
-    StaffInvitationForm,
-    StaffPasswordResetForm,
-    StaffSignupForm,
-)
+from .forms import (AppointmentAdminForm, AppointmentForm, BusinessSettingsForm, CategoryForm, ContactForm, ContactMessageAdminForm, GalleryForm, ReviewForm, ServiceForm,
+                    StaffInvitationForm, StaffPasswordResetForm, StaffSignupForm,)
+
 from .models import (
-    Appointment,
-    BusinessSettings,
-    Category,
-    ContactMessage,
-    Gallery,
-    Review,
-    Service,
-    StaffInvitation,
+    Appointment, BusinessSettings, Category, ContactMessage, Gallery, Review, Service, StaffInvitation,
 )
-
 
 DEFAULT_CATEGORY_CARD_IMAGES = {
     "basic-nail-care": {

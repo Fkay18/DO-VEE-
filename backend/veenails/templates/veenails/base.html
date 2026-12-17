@@ -53,7 +53,7 @@
       <a href="{% url 'prices' %}"{% if request.resolver_match.url_name == "prices" %} aria-current="page"{% endif %}>Price guide</a>
       <a href="{% url 'contact' %}"{% if request.resolver_match.url_name == "contact" %} aria-current="page"{% endif %}>Contact</a>
       {% if user.is_authenticated and user.is_staff %}
-        <a href="{% url 'dashboard-category-list' %}">Dashboard</a>
+        <a href="{% url 'dashboard-home' %}">Dashboard</a>
       {% endif %}
       <a class="nav-booking" href="{% url 'home' %}#book">Book a visit <span aria-hidden="true">↗</span></a>
     </nav>

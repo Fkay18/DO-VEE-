@@ -1,0 +1,49 @@
+# DO’VEE Django backend
+
+This directory contains the Django project, models, staff dashboard,
+authentication, REST API, serializers, and database logic.
+
+## Local run
+
+From the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
+
+Copy `.env.example` to `.env` and add your local MySQL password:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Then edit `backend/.env` and set `MYSQL_PASSWORD`.
+
+The `.env` file is ignored by Git and must never be committed.
+
+The API is available at `http://127.0.0.1:8000/api/` and the dashboard at
+`http://127.0.0.1:8000/dashboard/`.
+
+## Railway deployment
+
+In Railway, set the repository root directory to `backend`.
+
+Required environment variables:
+
+```text
+SECRET_KEY=<long-random-secret>
+DEBUG=false
+ALLOWED_HOSTS=<railway-domain>
+DATABASE_URL=<railway-postgresql-url>
+CORS_ALLOWED_ORIGINS=<exact-netlify-url>
+CSRF_TRUSTED_ORIGINS=<exact-netlify-url>
+```
+
+The `DATABASE_URL` variable is supplied by the Railway PostgreSQL plugin.
+Railway runs `gunicorn config.wsgi:application` from `Procfile` or
+`railway.toml`.
+
+For uploaded images, attach a Railway volume and mount it to the backend
+`media/` directory. The database stores image paths, while the volume stores
+the uploaded files.

@@ -13,6 +13,11 @@ urlpatterns = [
 
     # Staff authentication and account recovery
     path(
+        "dashboard/",
+        views.CategoryListView.as_view(),
+        name="dashboard-home",
+    ),
+    path(
         "dashboard/login/",
         views.DashboardLoginView.as_view(),
         name="dashboard-login",

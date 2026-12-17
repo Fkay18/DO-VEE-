@@ -8,6 +8,7 @@ from django.urls import include, path
 # Public and staff routes are grouped in the application URL configuration.
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/", include(("veenails.api.urls", "api"), namespace="api")),
     path("", include("veenails.urls")),
 ]
 

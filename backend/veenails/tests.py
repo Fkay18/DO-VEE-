@@ -768,11 +768,24 @@ class DashboardTests(TestCase):
             fetch_redirect_response=False,
         )
 
+    def test_dashboard_home_requires_staff_and_opens_categories(self):
+        dashboard_url = reverse("dashboard-home")
+        response = self.client.get(dashboard_url)
+        self.assertRedirects(
+            response,
+            f"{reverse('dashboard-login')}?next={dashboard_url}",
+        )
+
+        self.client.force_login(self.staff_user)
+        response = self.client.get(dashboard_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "dashboard/category_list.html")
+
     def test_dashboard_nav_link_is_visible_only_to_staff(self):
         public_response = self.client.get(reverse("home"))
         self.assertNotContains(
             public_response,
-            f'href="{reverse("dashboard-category-list")}">Dashboard',
+            f'href="{reverse("dashboard-home")}">Dashboard',
         )
         self.assertNotContains(public_response, "Staff sign in")
 
@@ -784,14 +797,14 @@ class DashboardTests(TestCase):
         customer_response = self.client.get(reverse("home"))
         self.assertNotContains(
             customer_response,
-            f'href="{reverse("dashboard-category-list")}">Dashboard',
+            f'href="{reverse("dashboard-home")}">Dashboard',
         )
 
         self.client.force_login(self.staff_user)
         staff_response = self.client.get(reverse("home"))
         self.assertContains(
             staff_response,
-            f'href="{reverse("dashboard-category-list")}">Dashboard',
+            f'href="{reverse("dashboard-home")}">Dashboard',
         )
         self.assertNotContains(
             staff_response,
