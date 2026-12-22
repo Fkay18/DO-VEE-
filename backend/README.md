@@ -5,6 +5,12 @@ authentication, REST API, serializers, and database logic.
 
 ## Local run
 
+Install local dependencies, including MySQL support:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-local.txt
+```
+
 From the repository root:
 
 ```powershell
@@ -28,6 +34,8 @@ The API is available at `http://127.0.0.1:8000/api/` and the dashboard at
 ## Railway deployment
 
 In Railway, set the repository root directory to `backend`.
+Railway installs `backend/requirements.txt`, which contains PostgreSQL
+support through `psycopg[binary]` and does not install `mysqlclient`.
 
 Required environment variables:
 
