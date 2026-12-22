@@ -66,6 +66,11 @@ class PublicAPIReadTests(APITestCase):
         self.assertIn("services", response.data)
         self.assertIn("business-settings", response.data)
 
+    def test_health_check_is_public_and_does_not_require_database_access(self):
+        response = self.client.get("/health/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
     @override_settings(
         CORS_ALLOWED_ORIGINS=["https://dovee.netlify.app"],
     )
