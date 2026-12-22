@@ -15,7 +15,8 @@ Do'Vee/
     ├── config/        # Django project settings and root URLs
     ├── veenails/      # Models, dashboard, templates, API, and tests
     ├── media/         # Uploaded backend media
-    ├── requirements.txt
+    ├── requirements.txt          # Railway/PostgreSQL production
+    ├── requirements-local.txt    # Local MySQL development
     ├── Procfile
     ├── railway.toml
     └── README.md

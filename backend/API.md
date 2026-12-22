@@ -4,8 +4,9 @@ The API is mounted at `/api/`. Locally, use `http://127.0.0.1:8000/api/`.
 List endpoints are paginated with 20 records per page and return a `results`
 array. Search uses `?search=...`; ordering uses `?ordering=...`.
 
-Install the project dependencies with `pip install -r requirements.txt`, or
-install the API packages directly with:
+Install production dependencies with `pip install -r requirements.txt`.
+For local MySQL development, use `pip install -r requirements-local.txt`.
+To install only the API packages directly:
 
 ```shell
 pip install djangorestframework
