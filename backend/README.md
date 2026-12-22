@@ -18,13 +18,19 @@ From the repository root:
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
-Copy `.env.example` to `.env` and add your local MySQL password:
+Copy `.env.example` to `.env`, then add your local MySQL password and a
+development secret key:
 
 ```powershell
 Copy-Item backend\.env.example backend\.env
 ```
 
-Then edit `backend/.env` and set `MYSQL_PASSWORD`.
+Then edit `backend/.env` and set `MYSQL_PASSWORD` and `SECRET_KEY`.
+Generate a local secret key with:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
 
 The `.env` file is ignored by Git and must never be committed.
 
