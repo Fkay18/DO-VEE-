@@ -54,6 +54,13 @@ CORS_ALLOWED_ORIGINS=<exact-netlify-url>
 CSRF_TRUSTED_ORIGINS=<exact-netlify-url>
 ```
 
+For the current Netlify frontend, use:
+
+```text
+CORS_ALLOWED_ORIGINS=https://do-vee.netlify.app
+CSRF_TRUSTED_ORIGINS=https://do-vee.netlify.app
+```
+
 The `DATABASE_URL` variable is supplied by the Railway PostgreSQL plugin.
 Railway runs `gunicorn config.wsgi:application` from `Procfile` or
 `railway.toml`.

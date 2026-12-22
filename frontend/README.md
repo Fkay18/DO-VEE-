@@ -24,9 +24,9 @@ Open `http://127.0.0.1:8888/`. `assets/js/config.js` automatically uses
 
 1. Create a Netlify site from this repository.
 2. Set the Netlify base directory to `frontend` and the publish directory to `.`.
-3. Replace `YOUR-RAILWAY-DOMAIN` in `netlify.toml` with the public Railway
-   domain, for example `dovee-production.up.railway.app`.
-4. In Railway, set `CORS_ALLOWED_ORIGINS` to the exact Netlify URL.
+3. Confirm `netlify.toml` proxies `/api/*` to the exact Railway public domain.
+4. In Railway, set `CORS_ALLOWED_ORIGINS` to the exact Netlify URL:
+   `https://do-vee.netlify.app`.
 5. Deploy the frontend. `/api/*` requests are proxied to Railway, so the
    browser does not need a separate CORS origin for normal frontend use.
 
